@@ -1,0 +1,172 @@
+// Dashboard, laid out after the dark gym-dashboard template.
+import { useState } from 'react'
+import { CalendarCheck, Fingerprint, IndianRupee, Plus, Search, Smartphone, Users, UserRound } from 'lucide-react'
+import { api, inr } from '../services/api'
+import { Avatar, Badge, Button, Card, CornerLink, Input, Row, Stat, Table, accent, cx } from '../components/ui'
+import { AdmissionWizard, ScoreRing, fmtDate, statusBadge } from './admissions'
+import { MarkModal, attBadge } from './attendance'
+import { roleUser, useApp } from '../lib/app'
+
+export function FinanceChart() {
+  const data = api.finance()
+  const [hover, setHover] = useState(data.length - 2)
+  const max = Math.max(...data.map(d => d.fees))
+  const colors = ['bg-purple', 'bg-panel2', 'bg-orange', 'bg-panel2', 'bg-mint', 'bg-sun']
+  const h = data[hover]
+  return (
+    <div className="relative">
+      <div className="pointer-events-none absolute right-2 top-0 z-10 rounded-2xl border border-line bg-panel2/95 p-3 text-xs shadow-xl backdrop-blur">
+        <p className="mb-1.5 text-sm font-semibold">{h.month} 2026</p>
+        <p className="flex justify-between gap-6"><span><b className="text-orange">●</b> Fees</span><b>{inr(h.fees)}</b></p>
+        <p className="flex justify-between gap-6"><span><b className="text-mint">●</b> Expenses</span><b>-{inr(h.expenses)}</b></p>
+      </div>
+      <div className="flex h-52 items-end gap-3 pt-16">
+        {data.map((d, i) => (
+          <button key={d.month} onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} onClick={() => setHover(i)} className="flex flex-1 cursor-pointer flex-col items-center gap-2">
+            <div className="flex h-36 w-full max-w-12 items-end">
+              <div className={cx('w-full rounded-full transition-all', hover === i ? 'ring-2 ring-white/70' : '', colors[i], colors[i] === 'bg-panel2' && 'bg-[repeating-linear-gradient(135deg,#232327_0_6px,#2c2c31_6px_12px)]')} style={{ height: `${(d.fees / max) * 100}%` }} />
+            </div>
+            <span className={cx('text-xs', hover === i ? 'font-semibold text-white' : 'text-mute')}>{d.month}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function Capacity() {
+  const dots = Array.from({ length: 112 }, (_, i) => {
+    const v = (i * 37) % 17
+    return v < 2 ? 'bg-orange' : v < 4 ? 'bg-lime' : v === 4 ? 'bg-white' : 'bg-zinc-700'
+  })
+  return (
+    <Card title="Gym capacity" sub="Inside right now" action={<CornerLink />}>
+      <div className="grid grid-cols-[repeat(16,minmax(0,1fr))] gap-2">{dots.map((d, i) => <span key={i} className={cx('aspect-square rounded-full', d)} />)}</div>
+      <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-sm"><span className="italic text-mute">67 of 120 people</span><b className="text-sun">56%</b></div>
+    </Card>
+  )
+}
+
+function TutorDashboard() {
+  const me = api.staffMember(roleUser.tutor.staffId!)!
+  const myCourses = api.courses().filter(c => c.coachId === me.id)
+  const myStudents = api.students().filter(s => myCourses.some(c => c.id === s.courseId))
+  const att = api.attendanceToday()
+  return (
+    <div className="grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
+      <div className="grid content-start gap-4">
+        <h1 className="text-[38px] font-semibold leading-[1.05] tracking-tight">Good morning,<br />{me.name.split(' ')[0]}</h1>
+        <p className="text-sm text-mute">Tuesday, 15 Dec 2026 · checked in at 05:48</p>
+        <Card className="grid place-items-center gap-2 text-center" title="My score" sub="November 2026"><ScoreRing score={me.score} size={120} /></Card>
+      </div>
+      <div className="grid content-start gap-5">
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Stat icon={<Users size={16} />} label="My students" value={String(myStudents.length)} sub={myCourses.map(c => c.name).join(', ')} />
+          <Stat icon={<CalendarCheck size={16} />} label="Came today" value={String(myStudents.filter(s => att.find(a => a.personId === s.id)?.status !== 'absent').length)} sub="Of my students" />
+          <Stat icon={<Fingerprint size={16} />} label="My attendance" value="12 / 13" sub="December" trend={2} />
+        </div>
+        <h2 className="text-2xl font-semibold">My batch today</h2>
+        <Table head={['Student', 'Check in', 'Status', 'Valid till']}>
+          {myStudents.map(s => {
+            const a = att.find(x => x.personId === s.id)!
+            return <Row key={s.id}><td><div className="flex items-center gap-3"><Avatar name={s.name} size={34} />{s.name}</div></td><td>{a.checkIn ?? '–'}</td><td>{attBadge(a.status)}</td><td>{fmtDate(s.expiresOn)}</td></Row>
+          })}
+        </Table>
+      </div>
+    </div>
+  )
+}
+
+export default function Dashboard() {
+  const { go, role } = useApp()
+  const [wizard, setWizard] = useState(false)
+  const [mark, setMark] = useState(false)
+  const [q, setQ] = useState('')
+  if (role === 'tutor') return <TutorDashboard />
+  const user = roleUser[role]
+  const members = api.students().filter(s => s.name.toLowerCase().includes(q.toLowerCase())).sort((a, b) => a.expiresOn.localeCompare(b.expiresOn)).slice(0, 6)
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+      {/* left column */}
+      <aside className="grid content-start gap-4">
+        <div>
+          <h1 className="text-[40px] font-semibold leading-[1.05] tracking-tight">Manage your <span className="underline decoration-lime decoration-4 underline-offset-4">gym</span> today</h1>
+          <p className="mt-2 text-sm text-mute">15 Dec 2026, 07:20 am · Hi {user.name.split(' ')[0]}</p>
+        </div>
+        <Button variant="primary" size="lg" icon={<Plus size={18} />} onClick={() => setWizard(true)}>New admission</Button>
+        <Button size="lg" icon={<Fingerprint size={18} />} onClick={() => setMark(true)}>Mark attendance</Button>
+        <Capacity />
+        <div className="relative overflow-hidden rounded-[18px] bg-purple p-5 text-black">
+          <span className="rounded-lg bg-black/15 px-2.5 py-1 text-xs font-semibold">Optional extra</span>
+          <h3 className="mt-3 text-2xl font-semibold leading-tight">Online fees &amp; reminders</h3>
+          <p className="mt-1 text-sm text-black/70">Members pay by UPI from a WhatsApp link. Reminders go out before the due date.</p>
+          <Smartphone className="absolute -right-4 -top-2 opacity-20" size={110} />
+          <button className="mt-5 h-12 w-full cursor-pointer rounded-xl bg-black font-semibold text-white hover:bg-zinc-900" onClick={() => go('admissions')}>See fees due</button>
+        </div>
+      </aside>
+
+      {/* main */}
+      <div className="grid content-start gap-6">
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Stat icon={<IndianRupee size={16} />} label="Fees collected" value="₹1.41L" sub="1–15 December" trend={2.1} />
+            <Stat icon={<Users size={16} />} label="Members" value="89" sub="Active members" trend={-1.8} />
+            <Stat icon={<CalendarCheck size={16} />} label="Attendance" value="56" sub="Daily average" trend={-1.3} />
+            <Stat icon={<UserRound size={16} />} label="Staff" value="7" sub="6 present today" trend={3.6} />
+          </div>
+          <Card title="Fees vs expenses" sub="Tap a month" className="xl:pb-3"><FinanceChart /></Card>
+        </div>
+
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          <div>
+            <div className="mb-3 flex items-center justify-between"><h2 className="text-2xl font-semibold">Tutors</h2><Button size="sm" variant="ghost" onClick={() => go('performance')}>All scores</Button></div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {api.tutors().slice(0, 2).map((t, i) => (
+                <div key={t.id} className={cx('card relative overflow-hidden p-5', i === 0 && '-rotate-1')}>
+                  <div className="flex items-start justify-between">
+                    <div><p className="text-lg font-semibold">{t.name}</p><p className="text-sm text-mute">Personal trainer</p></div>
+                    <CornerLink onClick={() => go('performance')} />
+                  </div>
+                  <div className="mt-4 flex items-center gap-6">
+                    <div className="text-sm"><b className="text-lg text-lime">{12 + i * 5}+</b><br /><span className="text-mute">Students</span></div>
+                    <div className="text-sm"><b className="text-lg text-lime">{t.experienceYears}+</b><br /><span className="text-mute">Years</span></div>
+                    <div className="ml-auto"><ScoreRing score={t.score} size={60} /></div>
+                  </div>
+                  <div className="mt-4 flex flex-wrap gap-1.5">{t.skills.slice(0, 2).map(s => <Badge key={s}>{s}</Badge>)}<Badge>+{t.skills.length}</Badge></div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div>
+            <div className="mb-3 flex items-center justify-between"><h2 className="text-2xl font-semibold">Courses</h2><Button size="sm" variant="ghost" onClick={() => go('settings')}>Manage</Button></div>
+            <div className="card flex flex-wrap content-start gap-2 p-4">
+              {api.courses().map(c => (
+                <span key={c.id} className={cx('rounded-full px-3 py-1.5 text-xs font-semibold', accent[c.color])}>{c.name}</span>
+              ))}
+              {['Morning batch', 'Evening batch', 'Ladies only', 'Kids'].map(x => <span key={x} className="rounded-full border border-line bg-panel2 px-3 py-1.5 text-xs">{x}</span>)}
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-2xl font-semibold">All members</h2>
+            <div className="relative w-full max-w-64"><Search size={16} className="absolute left-3 top-3.5 text-mute" /><Input className="pl-9" placeholder="Search" value={q} onChange={e => setQ(e.target.value)} /></div>
+          </div>
+          <p className="mb-1 text-right text-xs text-mute">Sorted by: <b className="text-white">Expiring soon</b></p>
+          <Table head={['Member name', 'Expires', 'Age', 'Status', 'Phone', 'Last visit']}>
+            {members.map(s => (
+              <Row key={s.id} onClick={() => go('admissions')}>
+                <td><div className="flex items-center gap-3"><Avatar name={s.name} size={44} /><div><p className="font-semibold">{s.name}</p><p className="text-xs text-mute">{s.email}</p></div></div></td>
+                <td>{fmtDate(s.expiresOn)}</td><td>{s.age}</td><td>{statusBadge(s.status)}</td><td>{s.phone}</td><td>{s.lastVisit}</td>
+              </Row>
+            ))}
+          </Table>
+        </div>
+      </div>
+      <AdmissionWizard open={wizard} onClose={() => setWizard(false)} />
+      <MarkModal open={mark} onClose={() => setMark(false)} />
+    </div>
+  )
+}
