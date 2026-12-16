@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Bell, ChartColumn, Dumbbell, Fingerprint, LayoutGrid, Menu, Plus, Search, Settings, Star, UserPlus, Wallet, X } from 'lucide-react'
+import { Bell, ChartColumn, Dumbbell, Moon, Sun, Fingerprint, LayoutGrid, Menu, Plus, Search, Settings, Star, UserPlus, Wallet, X } from 'lucide-react'
 import { pages, roleUser, useApp, type Page } from '../lib/app'
 import type { Role } from '../data/types'
 import { Avatar, cx } from './ui'
@@ -20,11 +20,27 @@ const icons: Record<Page, ReactNode> = {
 function RoleSelect({ className }: { className?: string }) {
   const { role, setRole } = useApp()
   return (
-    <select aria-label="View as" value={role} onChange={e => setRole(e.target.value as Role)} className={cx('h-11 rounded-full bg-white px-4 text-sm font-medium', className)}>
+    <select aria-label="View as" value={role} onChange={e => setRole(e.target.value as Role)} className={cx('h-11 rounded-full bg-panel px-4 text-sm font-medium', className)}>
       <option value="admin">View as Admin</option>
       <option value="receptionist">View as Receptionist</option>
       <option value="tutor">View as Tutor</option>
     </select>
+  )
+}
+
+// Switch between the new light look and the earlier dark one.
+function LookSwitch({ className, labels }: { className?: string; labels?: boolean }) {
+  const { look, setLook } = useApp()
+  const opts = [{ id: 'new' as const, label: 'New look', icon: <Sun size={15} /> }, { id: 'classic' as const, label: 'Classic', icon: <Moon size={15} /> }]
+  return (
+    <div role="radiogroup" aria-label="Look" className={cx('shrink-0 gap-1 rounded-full bg-panel p-1', className ?? 'inline-flex')}>
+      {opts.map(o => (
+        <button key={o.id} role="radio" aria-checked={look === o.id} onClick={() => setLook(o.id)} title={o.label}
+          className={cx('flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold cursor-pointer transition', look === o.id ? 'bg-ink text-paper' : 'text-zinc-500 hover:text-ink')}>
+          {o.icon}<span className={labels ? '' : 'hidden 2xl:inline'}>{o.label}</span>
+        </button>
+      ))}
+    </div>
   )
 }
 
@@ -43,29 +59,30 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-full pb-28 lg:pb-10">
-      <div className="bg-lime px-4 py-1.5 text-center text-xs font-semibold text-ink">
+      <div className="bg-lime px-4 py-1.5 text-center text-xs font-semibold text-black">
         Visual prototype: sample data, buttons show the flow only.
       </div>
       <header className="mx-auto flex max-w-[1320px] items-center gap-3 px-4 pt-5 md:px-6">
         <button onClick={() => go('dashboard')} className="flex items-center gap-3 cursor-pointer text-left">
-          <span className="grid size-12 place-items-center rounded-full bg-ink text-lime"><Dumbbell size={22} /></span>
+          <span className="grid size-12 place-items-center rounded-full bg-black text-lime"><Dumbbell size={22} /></span>
           <span className="whitespace-nowrap leading-tight">
             <span className="block text-xs text-mute">Welcome back</span>
             <span className="block text-base font-bold">{user.name}</span>
           </span>
         </button>
 
-        <nav className="mx-auto hidden rounded-full bg-white p-1 lg:flex">
+        <nav className="mx-auto hidden rounded-full bg-panel p-1 lg:flex">
           {nav.map(p => (
-            <button key={p.id} onClick={() => go(p.id)} className={cx('h-10 rounded-full px-4 text-sm font-semibold cursor-pointer transition', page === p.id ? 'bg-ink text-white' : 'text-zinc-500 hover:text-ink')}>{p.label}</button>
+            <button key={p.id} onClick={() => go(p.id)} className={cx('h-10 rounded-full px-4 text-sm font-semibold cursor-pointer transition', page === p.id ? 'bg-ink text-paper' : 'text-zinc-500 hover:text-ink')}>{p.label}</button>
           ))}
         </nav>
 
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
+          <LookSwitch className="hidden sm:inline-flex" />
           <RoleSelect className="hidden sm:block" />
-          <button aria-label="Search" className="hidden size-11 place-items-center rounded-full bg-white sm:grid cursor-pointer"><Search size={18} /></button>
+          <button aria-label="Search" className="hidden size-11 place-items-center rounded-full bg-panel sm:grid cursor-pointer"><Search size={18} /></button>
           <div className="relative">
-            <button aria-label="Notifications" onClick={() => setBell(!bell)} className="relative grid size-11 place-items-center rounded-full bg-white cursor-pointer">
+            <button aria-label="Notifications" onClick={() => setBell(!bell)} className="relative grid size-11 place-items-center rounded-full bg-panel cursor-pointer">
               <Bell size={18} /><span className="absolute right-3 top-3 size-2 rounded-full bg-bad" />
             </button>
             {bell && (
@@ -75,32 +92,33 @@ export function Shell({ children }: { children: ReactNode }) {
             )}
           </div>
           <span className="hidden sm:block" title={`${user.name}, ${user.title}`}><Avatar name={user.name} size={44} /></span>
-          <button aria-label="Menu" onClick={() => setMenu(!menu)} className="grid size-11 place-items-center rounded-full bg-white lg:hidden cursor-pointer">{menu ? <X size={18} /> : <Menu size={18} />}</button>
+          <button aria-label="Menu" onClick={() => setMenu(!menu)} className="grid size-11 place-items-center rounded-full bg-panel lg:hidden cursor-pointer">{menu ? <X size={18} /> : <Menu size={18} />}</button>
         </div>
       </header>
 
       {menu && (
         <div className="pop mx-4 mt-3 grid gap-1 card p-3 lg:hidden">
           {nav.map(p => (
-            <button key={p.id} onClick={() => { go(p.id); setMenu(false) }} className={cx('flex h-12 items-center gap-3 rounded-full px-4 text-left text-sm font-semibold', page === p.id ? 'bg-ink text-white' : 'text-ink hover:bg-panel2')}>{icons[p.id]}{p.label}</button>
+            <button key={p.id} onClick={() => { go(p.id); setMenu(false) }} className={cx('flex h-12 items-center gap-3 rounded-full px-4 text-left text-sm font-semibold', page === p.id ? 'bg-ink text-paper' : 'text-ink hover:bg-panel2')}>{icons[p.id]}{p.label}</button>
           ))}
           <RoleSelect className="mt-2 bg-panel2 sm:hidden" />
+          <div className="mt-2 flex items-center justify-between gap-3 px-2 sm:hidden"><span className="text-sm font-semibold">Look</span><LookSwitch className="inline-flex bg-panel2" labels /></div>
         </div>
       )}
 
       <main className="mx-auto max-w-[1320px] px-4 py-6 md:px-6 md:py-8">{children}</main>
 
       {/* Desktop floating action button */}
-      <button onClick={fab} aria-label={fabLabel} title={fabLabel} className="fixed bottom-8 right-8 z-30 hidden size-16 place-items-center rounded-full bg-ink text-white shadow-[0_12px_30px_-8px_rgba(0,0,0,.5)] hover:scale-105 transition cursor-pointer lg:grid">
+      <button onClick={fab} aria-label={fabLabel} title={fabLabel} className="fixed bottom-8 right-8 z-30 hidden size-16 place-items-center rounded-full bg-ink text-paper shadow-[0_12px_30px_-8px_rgba(0,0,0,.5)] hover:scale-105 transition cursor-pointer lg:grid">
         <Plus size={28} />
       </button>
 
       {/* Phone tab bar with the centre + button */}
       <nav className="fixed inset-x-0 bottom-0 z-30 lg:hidden">
-        <div className="mx-auto grid max-w-md grid-cols-5 items-end rounded-t-[32px] bg-white px-3 pb-[max(env(safe-area-inset-bottom),12px)] pt-2 shadow-[0_-8px_30px_-12px_rgba(0,0,0,.18)]">
+        <div className="mx-auto grid max-w-md grid-cols-5 items-end rounded-t-[32px] bg-panel px-3 pb-[max(env(safe-area-inset-bottom),12px)] pt-2 shadow-[0_-8px_30px_-12px_rgba(0,0,0,.18)]">
           {[tabs[0], tabs[1]].map(p => p && <Tab key={p.id} p={p.id} label={p.label} />)}
           <div className="grid justify-center">
-            <button onClick={fab} aria-label={fabLabel} className="-mt-9 grid size-16 place-items-center rounded-full bg-ink text-white shadow-[0_12px_24px_-8px_rgba(0,0,0,.5)] cursor-pointer"><Plus size={28} /></button>
+            <button onClick={fab} aria-label={fabLabel} className="-mt-9 grid size-16 place-items-center rounded-full bg-ink text-paper shadow-[0_12px_24px_-8px_rgba(0,0,0,.5)] cursor-pointer"><Plus size={28} /></button>
           </div>
           {tabs[2] ? <Tab p={tabs[2].id} label={tabs[2].label} /> : <span />}
           <button onClick={() => { setMenu(true); scrollTo({ top: 0 }) }} className="grid justify-items-center gap-1 py-1 text-[11px] font-semibold text-zinc-400 cursor-pointer"><Menu size={20} />More</button>

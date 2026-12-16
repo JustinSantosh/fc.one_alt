@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
-/* Light "mobile app" look: grey ground, white rounded cards, black pills, lime highlights. */
+/* Two looks from one set of colours. Default: light "mobile app" look (grey ground, white cards, black pills, lime).
+   [data-look=classic] on <html>: the earlier dark look. Toggled by the switch in the header. */
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --color-bg: #e9e9eb;
@@ -9,6 +10,7 @@
   --color-line: #e4e4e7;
   --color-mute: #85858c;
   --color-ink: #111113;
+  --color-paper: #ffffff;
   --color-lime: #c5f06a;
   --color-purple: #dcc8fb;
   --color-orange: #ffcaa6;
@@ -26,6 +28,35 @@ body { background: var(--color-bg); color: var(--color-ink); font-family: var(--
 ::-webkit-scrollbar { height: 8px; width: 8px; }
 ::-webkit-scrollbar-thumb { background: #cfcfd4; border-radius: 8px; }
 .card { background: var(--color-panel); border: 1px solid transparent; border-radius: 28px; box-shadow: 0 1px 2px rgb(0 0 0 / .03); }
+/* Classic dark look */
+:root[data-look=classic] {
+  color-scheme: dark;
+  --color-bg: #0a0a0b;
+  --color-panel: #141416;
+  --color-panel2: #1c1c1f;
+  --color-line: #2a2a2e;
+  --color-mute: #8b8b93;
+  --color-ink: #f4f4f5;
+  --color-paper: #0a0a0b;
+  --color-lime: #c8f26d;
+  --color-purple: #c48cf4;
+  --color-orange: #ff8a4c;
+  --color-mint: #7ff0c8;
+  --color-sun: #f4e46a;
+  --color-rose: #ff6b81;
+  --color-good: #7ff0c8;
+  --color-warn: #f4e46a;
+  --color-bad: #ff6b81;
+  --color-zinc-300: #3f3f46;
+  --color-zinc-400: #71717a;
+  --color-zinc-500: #a1a1aa;
+  --color-zinc-600: #c4c4cc;
+  --color-zinc-700: #d4d4d8;
+  --color-zinc-800: #e4e4e7;
+}
+:root[data-look=classic] .card { border-color: var(--color-line); border-radius: 18px; box-shadow: none; }
+:root[data-look=classic] .hatch { background: repeating-linear-gradient(135deg, #232327 0 6px, #2c2c31 6px 12px); }
+:root[data-look=classic] ::-webkit-scrollbar-thumb { background: #2a2a2e; }
 .scroll-x { overflow-x: auto; }
 .hatch { background: repeating-linear-gradient(135deg, #e6e6e9 0 6px, #f3f3f5 6px 12px); }
 @media (prefers-reduced-motion: no-preference) {

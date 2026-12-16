@@ -89,7 +89,7 @@ export default function Settings() {
           {[['FP-01', 'Main entrance', true], ['FP-02', 'Staff room', false]].map(([id, place, on]) => (
             <Card key={id as string} title={`${id} · ${place}`} sub="Biometric fingerprint scanner"
               action={<Badge tone={on ? 'good' : 'bad'}>{on ? 'Online' : 'Offline'}</Badge>}>
-              <div className="flex items-center gap-3 text-sm text-mute"><span className="grid size-9 place-items-center rounded-full bg-lime text-ink"><Fingerprint size={18} /></span>Last sync {on ? '2 minutes ago' : 'yesterday, 8:14 PM'} · 143 fingerprints saved</div>
+              <div className="flex items-center gap-3 text-sm text-mute"><span className="grid size-9 place-items-center rounded-full bg-lime text-black"><Fingerprint size={18} /></span>Last sync {on ? '2 minutes ago' : 'yesterday, 8:14 PM'} · 143 fingerprints saved</div>
               <div className="mt-4 flex gap-2"><Button size="sm" onClick={() => toast('Device synced')}>Sync now</Button><Button size="sm" variant="ghost" onClick={() => toast('Test punch received')}>Test</Button></div>
             </Card>
           ))}

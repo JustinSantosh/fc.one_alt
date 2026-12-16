@@ -1,6 +1,6 @@
 # Gym management prototype (visual only)
 
-Clickable UI prototype for a gym / sports-academy management app, based on the Aakar Gym module document. Light, mobile-app style: grey background, white rounded cards, black pill buttons, lime highlights, a black + button (bottom tab bar on phones).
+Clickable UI prototype for a gym / sports-academy management app, based on the Aakar Gym module document. Light, mobile-app style: grey background, white rounded cards, black pill buttons, lime highlights, a black + button (bottom tab bar on phones). A switch in the header (sun / moon; under More on phones) flips to the earlier dark "Classic" look; the choice is remembered in the browser.
 Nothing is saved; all data is sample data and buttons only show the flow.
 
 Run: `npm install && npm run dev`. Build a single shareable HTML file: `npm run build` (output in `dist/index.html`).

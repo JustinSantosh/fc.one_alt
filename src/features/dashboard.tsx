@@ -15,7 +15,7 @@ export function FinanceChart() {
   const h = data[hover]
   return (
     <div className="relative">
-      <div className="pointer-events-none absolute right-2 top-0 z-10 rounded-2xl bg-white p-3 text-xs shadow-xl ring-1 ring-line">
+      <div className="pointer-events-none absolute right-2 top-0 z-10 rounded-2xl bg-panel p-3 text-xs shadow-xl ring-1 ring-line">
         <p className="mb-1.5 text-sm font-semibold">{h.month} 2026</p>
         <p className="flex justify-between gap-6"><span><b className="text-orange">●</b> Fees</span><b>{inr(h.fees)}</b></p>
         <p className="flex justify-between gap-6"><span><b className="text-mint">●</b> Expenses</span><b>-{inr(h.expenses)}</b></p>
@@ -42,7 +42,7 @@ function Capacity() {
   return (
     <Card title="Gym capacity" sub="Inside right now" action={<CornerLink />}>
       <div className="grid grid-cols-[repeat(16,minmax(0,1fr))] gap-2">{dots.map((d, i) => <span key={i} className={cx('aspect-square rounded-full', d)} />)}</div>
-      <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-sm"><span className="italic text-mute">67 of 120 people</span><b className="rounded-full bg-sun px-2.5 py-0.5">56%</b></div>
+      <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-sm"><span className="italic text-mute">67 of 120 people</span><b className="rounded-full bg-sun px-2.5 py-0.5 text-black">56%</b></div>
     </Card>
   )
 }
@@ -97,25 +97,25 @@ export default function Dashboard() {
         <div className="flex items-end justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="text-[72px] font-light leading-none tracking-tighter">67</span>
-            <span className="rounded-full bg-sun px-1.5 py-2 text-[10px] font-semibold [writing-mode:vertical-rl] rotate-180">Inside now</span>
+            <span className="rounded-full bg-sun px-1.5 py-2 text-black text-[10px] font-semibold [writing-mode:vertical-rl] rotate-180">Inside now</span>
           </div>
           <div className="text-right">
             <p className="mb-1.5 text-xs text-mute">Training right now</p>
             <div className="flex justify-end -space-x-2.5">
               {api.students().slice(0, 2).map(s => <Avatar key={s.id} name={s.name} size={40} ring />)}
-              <span className="grid size-10 place-items-center rounded-full bg-ink text-xs font-bold text-white ring-2 ring-white">65+</span>
+              <span className="grid size-10 place-items-center rounded-full bg-ink text-xs font-bold text-paper ring-2 ring-panel">65+</span>
             </div>
           </div>
         </div>
         <Button variant="primary" size="lg" icon={<Plus size={18} />} onClick={() => setWizard(true)}>New admission</Button>
         <Button size="lg" icon={<Fingerprint size={18} />} onClick={() => setMark(true)}>Mark attendance</Button>
         <Capacity />
-        <div className="relative overflow-hidden rounded-[28px] bg-lime p-5 text-ink">
+        <div className="relative overflow-hidden rounded-[28px] bg-lime p-5 text-black">
           <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold">Optional extra</span>
           <h3 className="mt-3 text-2xl font-semibold leading-tight">Online fees &amp; reminders</h3>
           <p className="mt-1 text-sm text-black/70">Members pay by UPI from a WhatsApp link. Reminders go out before the due date.</p>
           <Smartphone className="absolute -right-4 -top-2 opacity-20" size={110} />
-          <button className="mt-5 h-12 w-full cursor-pointer rounded-full bg-ink font-semibold text-white hover:bg-zinc-800" onClick={() => go('admissions')}>See fees due</button>
+          <button className="mt-5 h-12 w-full cursor-pointer rounded-full bg-black font-semibold text-white hover:bg-neutral-800" onClick={() => go('admissions')}>See fees due</button>
         </div>
       </aside>
 
@@ -157,7 +157,7 @@ export default function Dashboard() {
               {api.courses().map(c => (
                 <span key={c.id} className={cx('rounded-full px-3 py-1.5 text-xs font-semibold', accent[c.color])}>{c.name}</span>
               ))}
-              {['Morning batch', 'Evening batch', 'Ladies only', 'Kids'].map(x => <span key={x} className="rounded-full border border-line bg-white px-3 py-1.5 text-xs">{x}</span>)}
+              {['Morning batch', 'Evening batch', 'Ladies only', 'Kids'].map(x => <span key={x} className="rounded-full border border-line bg-panel px-3 py-1.5 text-xs">{x}</span>)}
             </div>
           </div>
         </div>
@@ -165,7 +165,7 @@ export default function Dashboard() {
         <div>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-2xl font-semibold">All members</h2>
-            <div className="relative w-full max-w-64"><Search size={16} className="absolute left-4 top-4 text-mute" /><Input className="!bg-white pl-10" placeholder="Search" value={q} onChange={e => setQ(e.target.value)} /></div>
+            <div className="relative w-full max-w-64"><Search size={16} className="absolute left-4 top-4 text-mute" /><Input className="!bg-panel pl-10" placeholder="Search" value={q} onChange={e => setQ(e.target.value)} /></div>
           </div>
           <p className="mb-1 text-right text-xs text-mute">Sorted by: <b className="text-ink">Expiring soon</b></p>
           <Table head={['Member name', 'Expires', 'Age', 'Status', 'Phone', 'Last visit']}>
