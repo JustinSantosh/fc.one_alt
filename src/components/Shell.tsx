@@ -31,7 +31,7 @@ function Notifications() {
         {unread.length > 0 && <span className="absolute -right-0.5 -top-0.5 grid size-5 place-items-center rounded-full bg-bad text-[10px] font-bold text-white ring-2 ring-bg">{unread.length}</span>}
       </button>
       {open && (
-        <div className="pop absolute right-0 z-40 mt-3 w-[min(380px,calc(100vw-2rem))] rounded-[26px] border border-line bg-panel p-2 shadow-[0_18px_50px_-12px_rgba(0,0,0,.35)]">
+        <div className="pop absolute right-0 z-40 mt-3 w-[min(380px,calc(100vw-2rem))] float rounded-[26px] bg-panel p-2">
           <div className="flex items-center justify-between px-3 pb-2 pt-2">
             <p className="text-base font-bold">Notifications</p>
             <button disabled={!unread.length} onClick={() => setUnread([])} className="rounded-full px-3 py-1.5 text-xs font-semibold text-mute hover:bg-panel2 hover:text-ink cursor-pointer disabled:opacity-40 disabled:cursor-default">Mark all as read</button>

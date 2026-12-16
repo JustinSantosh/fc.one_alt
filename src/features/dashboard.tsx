@@ -23,7 +23,7 @@ export function FinanceChart() {
           <div className="flex h-36 w-full max-w-12 items-end">
             <div className={cx('relative w-full rounded-full transition-all group-focus-visible:ring-2 group-focus-visible:ring-ink', hover === i && 'brightness-95', colors[i])} style={{ height: `${(d.fees / max) * 100}%` }}>
               {hover === i && (
-                <div className={cx('pop pointer-events-none absolute bottom-[calc(100%+10px)] z-10 w-44 rounded-2xl bg-panel p-3 text-left text-xs shadow-xl ring-1 ring-line',
+                <div className={cx('pop pointer-events-none absolute bottom-[calc(100%+10px)] z-10 w-44 float rounded-2xl bg-panel p-3 text-left text-xs',
                   i === 0 ? 'left-0' : i === data.length - 1 ? 'right-0' : 'left-1/2 -translate-x-1/2')}>
                   <p className="mb-1.5 text-sm font-semibold">{d.month} 2026</p>
                   <p className="flex justify-between gap-4"><span><b className="text-orange">●</b> Fees</span><b>{inr(d.fees)}</b></p>

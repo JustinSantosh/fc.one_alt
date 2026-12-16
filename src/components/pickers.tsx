@@ -51,7 +51,7 @@ function Panel({ pop, children, className, wide }: { pop: ReturnType<typeof useP
   return createPortal(
     <div ref={pop.panel} style={{ ...pop.style, ...(wide ? { width: Math.min(Math.max(Number(pop.style.width) || 0, 300), 340) } : {}) }}
       onClick={e => e.stopPropagation()}
-      className={cx('pop z-[70] rounded-[22px] border border-line bg-panel p-2 text-ink shadow-[0_18px_50px_-12px_rgba(0,0,0,.35)]', className)}>
+      className={cx('pop z-[70] float rounded-[22px] bg-panel p-2 text-ink', className)}>
       {children}
     </div>, document.body)
 }

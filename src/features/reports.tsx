@@ -78,7 +78,7 @@ function FinanceOverview() {
               <span className="w-[30%] max-w-8 rounded-full bg-orange" style={{ height: `${(d.expenses / top) * 100}%` }} />
               <span className={cx('absolute -bottom-6 text-xs', hover === i ? 'font-semibold text-ink' : 'text-mute')}>{d.month}</span>
               {hover === i && (
-                <span className={cx('pop pointer-events-none absolute bottom-[calc(100%-8px)] z-10 w-44 rounded-2xl bg-panel p-3 text-left text-xs shadow-xl ring-1 ring-line', i === 0 ? 'left-0' : i === data.length - 1 ? 'right-0' : 'left-1/2 -translate-x-1/2')}>
+                <span className={cx('pop pointer-events-none absolute bottom-[calc(100%-8px)] z-10 w-44 float rounded-2xl bg-panel p-3 text-left text-xs', i === 0 ? 'left-0' : i === data.length - 1 ? 'right-0' : 'left-1/2 -translate-x-1/2')}>
                   <b className="mb-1 block text-sm">{d.month} 2026</b>
                   <span className="flex justify-between"><span>Fees</span><b>{inr(d.fees)}</b></span>
                   <span className="flex justify-between"><span>Expenses</span><b>-{inr(d.expenses)}</b></span>
