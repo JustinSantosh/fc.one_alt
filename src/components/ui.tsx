@@ -197,7 +197,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastCtx.Provider value={push}>
       {children}
-      <div className="fixed inset-x-0 bottom-28 z-[60] grid justify-center gap-2 px-4 lg:bottom-6">
+      <div className="fixed inset-x-0 bottom-24 z-[60] grid justify-center gap-2 px-4 lg:bottom-6">
         {msgs.map(m => (
           <div key={m.id} className="pop flex items-center gap-3 rounded-full bg-ink py-2 pl-2 pr-5 text-sm font-semibold text-paper shadow-xl">
             <span className="grid size-8 place-items-center rounded-full bg-lime text-black"><CheckCircle2 size={18} /></span>{m.text}
