@@ -46,7 +46,7 @@ export default function Expenses() {
       </div>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div>
-          <div className="mb-2 flex flex-wrap items-center gap-3"><DateInput pill aria-label="Day" value={day} onChange={setDay} marks={days} max={TODAY} /><span className="text-xs text-mute">Days with a dot have entries</span></div>
+          <div className="mb-2 flex flex-wrap items-center gap-3"><DateInput pill today aria-label="Day" value={day} onChange={setDay} marks={days} max={TODAY} /><span className="text-xs text-mute">Days with a dot have entries</span></div>
           <Table head={['Time', 'Category', 'Description', 'Added by', 'Amount']}>
             {list.map(e => (
               <Row key={e.id}>

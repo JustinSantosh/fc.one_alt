@@ -1,16 +1,60 @@
-import { useState, type ReactNode } from 'react'
-import { Bell, ChartColumn, Dumbbell, Moon, Sun, Fingerprint, LayoutGrid, Menu, Plus, Search, Settings, Star, UserPlus, Wallet, X } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Bell, ChartColumn, Dumbbell, IndianRupee, Moon, Sun, Fingerprint, LayoutGrid, Menu, Search, Settings, Star, UserPlus, Wallet, X } from 'lucide-react'
 import { pages, roleUser, useApp, type Page } from '../lib/app'
 import type { Role } from '../data/types'
 import { Avatar, Select, cx } from './ui'
-import { AdmissionWizard } from '../features/admissions'
-import { MarkModal } from '../features/attendance'
 
-const notes = [
-  'Kabir Mehta: fees due in 3 days',
-  'Arjun Singh: no check-in today',
-  'Daily expense report is ready to send',
+const notes: { icon: ReactNode; tone: string; title: string; text: string; time: string; go: Page }[] = [
+  { icon: <IndianRupee size={16} />, tone: 'bg-sun', title: 'Fees due soon', text: 'Kabir Mehta’s fees of ₹2,200 are due in 3 days.', time: '10 min ago', go: 'admissions' },
+  { icon: <Fingerprint size={16} />, tone: 'bg-rose', title: 'No check-in today', text: 'Arjun Singh hasn’t scanned in for the 5 PM batch.', time: '1 h ago', go: 'attendance' },
+  { icon: <Wallet size={16} />, tone: 'bg-lime', title: 'Report ready', text: 'Today’s expense report is ready to send to the admin.', time: '2 h ago', go: 'expenses' },
+  { icon: <UserPlus size={16} />, tone: 'bg-purple', title: 'New admission', text: 'Tanvi Mishra joined Yoga & Pilates.', time: 'Yesterday', go: 'admissions' },
 ]
+
+// Notifications pop-up: a proper panel with a header, unread dots, times and links to the right page.
+function Notifications() {
+  const { go } = useApp()
+  const [open, setOpen] = useState(false)
+  const [unread, setUnread] = useState([0, 1, 2])
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const down = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false) }
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    addEventListener('mousedown', down); addEventListener('keydown', key)
+    return () => { removeEventListener('mousedown', down); removeEventListener('keydown', key) }
+  }, [open])
+  return (
+    <div className="relative" ref={box}>
+      <button aria-label={`Notifications, ${unread.length} unread`} aria-expanded={open} onClick={() => setOpen(!open)} className={cx('relative grid size-11 place-items-center rounded-full cursor-pointer', open ? 'bg-ink text-paper' : 'bg-panel')}>
+        <Bell size={18} />
+        {unread.length > 0 && <span className="absolute -right-0.5 -top-0.5 grid size-5 place-items-center rounded-full bg-bad text-[10px] font-bold text-white ring-2 ring-bg">{unread.length}</span>}
+      </button>
+      {open && (
+        <div className="pop absolute right-0 z-40 mt-3 w-[min(380px,calc(100vw-2rem))] rounded-[26px] border border-line bg-panel p-2 shadow-[0_18px_50px_-12px_rgba(0,0,0,.35)]">
+          <div className="flex items-center justify-between px-3 pb-2 pt-2">
+            <p className="text-base font-bold">Notifications</p>
+            <button disabled={!unread.length} onClick={() => setUnread([])} className="rounded-full px-3 py-1.5 text-xs font-semibold text-mute hover:bg-panel2 hover:text-ink cursor-pointer disabled:opacity-40 disabled:cursor-default">Mark all as read</button>
+          </div>
+          <div className="grid gap-1">
+            {notes.map((n, i) => (
+              <button key={n.title} onClick={() => { setUnread(u => u.filter(x => x !== i)); go(n.go); setOpen(false) }}
+                className={cx('flex w-full items-start gap-3 rounded-[18px] p-3 text-left cursor-pointer hover:bg-panel2', unread.includes(i) && 'bg-panel2/60')}>
+                <span className={cx('grid size-10 shrink-0 place-items-center rounded-full text-black', n.tone)}>{n.icon}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center justify-between gap-2"><b className="text-sm">{n.title}</b><span className="shrink-0 text-[11px] text-mute">{n.time}</span></span>
+                  <span className="mt-0.5 block text-xs leading-relaxed text-zinc-600">{n.text}</span>
+                </span>
+                {unread.includes(i) && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-bad" aria-label="Unread" />}
+              </button>
+            ))}
+          </div>
+          <p className="px-3 pb-1 pt-2 text-center text-xs text-mute">You’re all caught up for today.</p>
+        </div>
+      )}
+    </div>
+  )
+}
 
 const icons: Record<Page, ReactNode> = {
   dashboard: <LayoutGrid size={20} />, admissions: <UserPlus size={20} />, attendance: <Fingerprint size={20} />,
@@ -47,18 +91,12 @@ function LookSwitch({ className }: { className?: string }) {
 export function Shell({ children }: { children: ReactNode }) {
   const { page, go, role } = useApp()
   const [menu, setMenu] = useState(false)
-  const [bell, setBell] = useState(false)
-  const [wizard, setWizard] = useState(false)
-  const [mark, setMark] = useState(false)
   const nav = pages.filter(p => p.roles.includes(role))
   const user = roleUser[role]
-  // The black + button: new admission for the front desk, mark attendance for tutors.
-  const fab = () => (role === 'tutor' ? setMark(true) : setWizard(true))
-  const fabLabel = role === 'tutor' ? 'Mark attendance' : 'New admission'
   const tabs = [nav[0], nav[1], nav[2]].filter(Boolean)
 
   return (
-    <div className="min-h-full pb-28 lg:pb-10">
+    <div className="min-h-full pb-24 lg:pb-10">
       <div className="bg-lime px-4 py-1.5 text-center text-xs font-semibold text-black">
         Visual prototype: sample data, buttons show the flow only.
       </div>
@@ -86,16 +124,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <LookSwitch className="hidden sm:inline-flex" />
           <RoleSelect className="hidden sm:flex" />
           <button aria-label="Search" className="hidden size-11 place-items-center rounded-full bg-panel sm:grid cursor-pointer"><Search size={18} /></button>
-          <div className="relative">
-            <button aria-label="Notifications" onClick={() => setBell(!bell)} className="relative grid size-11 place-items-center rounded-full bg-panel cursor-pointer">
-              <Bell size={18} /><span className="absolute right-3 top-3 size-2 rounded-full bg-bad" />
-            </button>
-            {bell && (
-              <div className="pop absolute right-0 z-40 mt-2 w-72 card p-2 shadow-xl">
-                {notes.map(n => <p key={n} className="rounded-2xl px-3 py-2.5 text-sm hover:bg-panel2">{n}</p>)}
-              </div>
-            )}
-          </div>
+          <Notifications />
           <span className="hidden sm:block" title={`${user.name}, ${user.title}`}><Avatar name={user.name} size={44} /></span>
           <button aria-label="Menu" onClick={() => setMenu(!menu)} className="grid size-11 place-items-center rounded-full bg-panel lg:hidden cursor-pointer">{menu ? <X size={18} /> : <Menu size={18} />}</button>
         </div>
@@ -113,25 +142,13 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <main className="px-4 py-6 md:px-8 md:py-8 2xl:px-12">{children}</main>
 
-      {/* Desktop floating action button */}
-      <button onClick={fab} aria-label={fabLabel} title={fabLabel} className="fixed bottom-8 right-8 z-30 hidden size-16 place-items-center rounded-full bg-ink text-paper shadow-[0_12px_30px_-8px_rgba(0,0,0,.5)] hover:scale-105 transition cursor-pointer lg:grid">
-        <Plus size={28} />
-      </button>
-
-      {/* Phone tab bar with the centre + button */}
+      {/* Phone tab bar */}
       <nav className="fixed inset-x-0 bottom-0 z-30 lg:hidden">
-        <div className="mx-auto grid max-w-md grid-cols-5 items-end rounded-t-[32px] bg-panel px-3 pb-[max(env(safe-area-inset-bottom),12px)] pt-2 shadow-[0_-8px_30px_-12px_rgba(0,0,0,.18)]">
-          {[tabs[0], tabs[1]].map(p => p && <Tab key={p.id} p={p.id} label={p.label} />)}
-          <div className="grid justify-center">
-            <button onClick={fab} aria-label={fabLabel} className="-mt-9 grid size-16 place-items-center rounded-full bg-ink text-paper shadow-[0_12px_24px_-8px_rgba(0,0,0,.5)] cursor-pointer"><Plus size={28} /></button>
-          </div>
-          {tabs[2] ? <Tab p={tabs[2].id} label={tabs[2].label} /> : <span />}
+        <div className="mx-auto grid max-w-md grid-cols-4 rounded-t-[32px] bg-panel px-3 pb-[max(env(safe-area-inset-bottom),12px)] pt-3 shadow-[0_-8px_30px_-12px_rgba(0,0,0,.18)]">
+          {tabs.map(p => <Tab key={p.id} p={p.id} label={p.label} />)}
           <button onClick={() => { setMenu(true); scrollTo({ top: 0 }) }} className="grid justify-items-center gap-1 py-1 text-[11px] font-semibold text-zinc-400 cursor-pointer"><Menu size={20} />More</button>
         </div>
       </nav>
-
-      <AdmissionWizard open={wizard} onClose={() => setWizard(false)} />
-      <MarkModal open={mark} onClose={() => setMark(false)} />
     </div>
   )
 }

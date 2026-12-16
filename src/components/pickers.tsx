@@ -2,7 +2,7 @@
 // Pop-up panels render into <body> so a modal's scroll area never clips them.
 import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Clock } from 'lucide-react'
+import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Clock } from 'lucide-react'
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 export const TODAY = '2026-12-15' // the prototype's "today"
@@ -28,7 +28,7 @@ function usePopover() {
     const below = innerHeight - r.bottom
     const up = below < h + 12 && r.top > below
     const width = Math.max(r.width, 220)
-    const left = Math.max(8, Math.min(r.left, innerWidth - width - 8))
+    const left = Math.max(8, Math.min(r.left, innerWidth - Math.max(width, 340) - 8))
     setStyle({ position: 'fixed', left, width, ...(up ? { bottom: innerHeight - r.top + 6 } : { top: r.bottom + 6 }) })
   }
   useLayoutEffect(() => { if (open) place() }, [open])
@@ -49,7 +49,7 @@ function usePopover() {
 function Panel({ pop, children, className, wide }: { pop: ReturnType<typeof usePopover>; children: ReactNode; className?: string; wide?: boolean }) {
   if (!pop.open) return null
   return createPortal(
-    <div ref={pop.panel} style={{ ...pop.style, ...(wide ? { width: Math.max(Number(pop.style.width) || 0, 300) } : {}) }}
+    <div ref={pop.panel} style={{ ...pop.style, ...(wide ? { width: Math.min(Math.max(Number(pop.style.width) || 0, 300), 340) } : {}) }}
       onClick={e => e.stopPropagation()}
       className={cx('pop z-[70] rounded-[22px] border border-line bg-panel p-2 text-ink shadow-[0_18px_50px_-12px_rgba(0,0,0,.35)]', className)}>
       {children}
@@ -112,48 +112,75 @@ export function Select({ children, value, defaultValue, onChange, className, pil
 }
 
 /* ---------- Calendar ---------- */
-export function Calendar({ value, onPick, marks = [], max }: { value?: string; onPick: (iso: string) => void; marks?: string[]; max?: string }) {
+// Days view by default. Click the month/year title to jump: years view, then months view, then days.
+export function Calendar({ value, onPick, marks = [], max, today }: { value?: string; onPick: (iso: string) => void; marks?: string[]; max?: string; today?: boolean }) {
   const start = parse(value || TODAY)
   const [view, setView] = useState({ y: start.y, m: start.m })
+  const [mode, setMode] = useState<'days' | 'months' | 'years'>('days')
   const move = (dm: number) => setView(v => { const t = v.m + dm; return { y: v.y + Math.floor(t / 12), m: ((t % 12) + 12) % 12 } })
   const lead = firstWeekday(view.y, view.m)
   const n = daysIn(view.y, view.m)
-  const nav = 'grid size-9 place-items-center rounded-full hover:bg-panel2 cursor-pointer'
+  const maxY = max ? Number(max.slice(0, 4)) : 9999
+  const decade = Math.floor(view.y / 12) * 12
+  const nav = 'grid size-9 shrink-0 place-items-center rounded-full hover:bg-panel2 cursor-pointer disabled:opacity-30 disabled:cursor-default'
+  const step = mode === 'days' ? 1 : mode === 'months' ? 12 : 144
+  const cell = (on: boolean) => cx('h-11 rounded-full text-sm font-semibold cursor-pointer disabled:cursor-default disabled:text-zinc-300', on ? 'bg-ink text-paper' : 'hover:bg-panel2')
   return (
-    <div className="w-[284px] p-1">
+    <div className="w-full min-w-[280px] p-1">
       <div className="mb-2 flex items-center gap-1">
-        <button type="button" aria-label="Previous year" className={nav} onClick={() => move(-12)}><ChevronsLeft size={16} /></button>
-        <button type="button" aria-label="Previous month" className={nav} onClick={() => move(-1)}><ChevronLeft size={16} /></button>
-        <p className="flex-1 text-center text-sm font-bold">{MONTHS[view.m]} {view.y}</p>
-        <button type="button" aria-label="Next month" className={nav} onClick={() => move(1)}><ChevronRight size={16} /></button>
-        <button type="button" aria-label="Next year" className={nav} onClick={() => move(12)}><ChevronsRight size={16} /></button>
+        <button type="button" aria-label="Previous" className={nav} onClick={() => move(-step)}><ChevronLeft size={16} /></button>
+        <button type="button" onClick={() => setMode(mode === 'days' ? 'years' : mode === 'years' ? 'months' : 'days')}
+          className="flex h-9 flex-1 items-center justify-center gap-1 rounded-full text-sm font-bold hover:bg-panel2 cursor-pointer" aria-label="Change month or year">
+          {mode === 'days' ? `${MONTHS[view.m]} ${view.y}` : mode === 'months' ? view.y : `${decade} – ${decade + 11}`}
+          <ChevronDown size={14} className={cx('text-mute transition', mode !== 'days' && 'rotate-180')} />
+        </button>
+        <button type="button" aria-label="Next" className={nav} disabled={(mode === 'days' ? view.y * 12 + view.m : view.y) >= (mode === 'days' ? (max ? maxY * 12 + Number(max.slice(5, 7)) - 1 : 1e9) : maxY)} onClick={() => move(step)}><ChevronRight size={16} /></button>
       </div>
-      <div className="grid grid-cols-7 gap-1 text-center">
-        {WEEK.map(w => <span key={w} className="py-1 text-[11px] font-semibold text-mute">{w}</span>)}
-        {Array.from({ length: lead }, (_, i) => <span key={'b' + i} />)}
-        {Array.from({ length: n }, (_, i) => {
-          const d = iso(view.y, view.m, i + 1)
-          const on = d === value, off = !!max && d > max
-          return (
-            <button type="button" key={d} disabled={off} onClick={() => onPick(d)}
-              className={cx('relative grid h-9 place-items-center rounded-full text-sm cursor-pointer disabled:cursor-default disabled:text-zinc-300',
-                on ? 'bg-ink font-bold text-paper' : 'hover:bg-panel2', !on && d === TODAY && 'ring-1 ring-ink')}>
-              {i + 1}
-              {marks.includes(d) && <span className={cx('absolute bottom-1 size-1 rounded-full', on ? 'bg-lime' : 'bg-good')} />}
-            </button>
-          )
-        })}
-      </div>
-      <div className="mt-2 flex justify-between border-t border-line pt-2">
-        <button type="button" className="rounded-full px-3 py-1.5 text-xs font-semibold hover:bg-panel2 cursor-pointer" onClick={() => { const t = parse(TODAY); setView({ y: t.y, m: t.m }) }}>This month</button>
-        <button type="button" className="rounded-full bg-lime px-3 py-1.5 text-xs font-semibold text-black cursor-pointer" onClick={() => onPick(TODAY)}>Today</button>
-      </div>
+      {mode === 'years' && (
+        <div className="grid grid-cols-3 gap-1.5">
+          {Array.from({ length: 12 }, (_, i) => decade + i).map(y => (
+            <button type="button" key={y} disabled={y > maxY} className={cell(y === view.y)} onClick={() => { setView(v => ({ ...v, y })); setMode('months') }}>{y}</button>
+          ))}
+        </div>
+      )}
+      {mode === 'months' && (
+        <div className="grid grid-cols-3 gap-1.5">
+          {MONTHS.map((mn, i) => (
+            <button type="button" key={mn} disabled={!!max && iso(view.y, i, 1) > max} className={cell(i === view.m)} onClick={() => { setView(v => ({ ...v, m: i })); setMode('days') }}>{mn.slice(0, 3)}</button>
+          ))}
+        </div>
+      )}
+      {mode === 'days' && (
+        <div className="grid grid-cols-7 gap-y-1">
+          {WEEK.map(w => <span key={w} className="grid h-8 place-items-center text-[11px] font-semibold text-mute">{w}</span>)}
+          {Array.from({ length: lead }, (_, i) => <span key={'b' + i} />)}
+          {Array.from({ length: n }, (_, i) => {
+            const d = iso(view.y, view.m, i + 1)
+            const on = d === value, off = !!max && d > max
+            return (
+              <span key={d} className="grid place-items-center">
+                <button type="button" disabled={off} onClick={() => onPick(d)}
+                  className={cx('relative grid size-9 place-items-center rounded-full text-sm cursor-pointer disabled:cursor-default disabled:text-zinc-300',
+                    on ? 'bg-ink font-bold text-paper' : 'hover:bg-panel2', !on && d === TODAY && 'ring-1 ring-ink')}>
+                  {i + 1}
+                  {marks.includes(d) && <span className={cx('absolute bottom-1 size-1 rounded-full', on ? 'bg-lime' : 'bg-good')} />}
+                </button>
+              </span>
+            )
+          })}
+        </div>
+      )}
+      {today && mode === 'days' && (
+        <div className="mt-2 flex justify-end border-t border-line pt-2">
+          <button type="button" className="rounded-full bg-lime px-3 py-1.5 text-xs font-semibold text-black cursor-pointer" onClick={() => onPick(TODAY)}>Jump to today</button>
+        </div>
+      )}
     </div>
   )
 }
 
-export function DateInput({ value, defaultValue, onChange, marks, max, pill, className, placeholder = 'Choose a date', 'aria-label': al }: {
-  value?: string; defaultValue?: string; onChange?: (iso: string) => void; marks?: string[]; max?: string; pill?: boolean; className?: string; placeholder?: string; 'aria-label'?: string
+export function DateInput({ value, defaultValue, onChange, marks, max, pill, today, className, placeholder = 'Choose a date', 'aria-label': al }: {
+  value?: string; defaultValue?: string; onChange?: (iso: string) => void; marks?: string[]; max?: string; pill?: boolean; today?: boolean; className?: string; placeholder?: string; 'aria-label'?: string
 }) {
   const [inner, setInner] = useState(defaultValue ?? '')
   const cur = value ?? inner
@@ -167,7 +194,7 @@ export function DateInput({ value, defaultValue, onChange, marks, max, pill, cla
         {pill ? <ChevronDown size={16} className="text-mute" /> : <CalendarDays size={18} className="shrink-0 text-mute" />}
       </button>
       <Panel pop={pop} wide>
-        <Calendar value={cur} marks={marks} max={max} onPick={d => { setInner(d); onChange?.(d); pop.setOpen(false) }} />
+        <Calendar value={cur} marks={marks} max={max} today={today} onPick={d => { setInner(d); onChange?.(d); pop.setOpen(false) }} />
       </Panel>
     </>
   )
@@ -191,7 +218,7 @@ export function MonthInput({ value, defaultValue = TODAY.slice(0, 7), onChange, 
         {pill ? <ChevronDown size={16} className="text-mute" /> : <CalendarDays size={18} className="shrink-0 text-mute" />}
       </button>
       <Panel pop={pop} wide>
-        <div className="w-[264px] p-1">
+        <div className="w-full min-w-[260px] p-1">
           <div className="mb-2 flex items-center">
             <button type="button" aria-label="Previous year" className="grid size-9 place-items-center rounded-full hover:bg-panel2 cursor-pointer" onClick={() => setY(y - 1)}><ChevronLeft size={16} /></button>
             <p className="flex-1 text-center text-sm font-bold">{y}</p>
@@ -202,7 +229,7 @@ export function MonthInput({ value, defaultValue = TODAY.slice(0, 7), onChange, 
               const ym = `${y}-${pad(i + 1)}`
               return (
                 <button type="button" key={mn} disabled={ym > max} onClick={() => { setInner(ym); onChange?.(ym); pop.setOpen(false) }}
-                  className={cx('h-10 rounded-full text-sm font-semibold cursor-pointer disabled:cursor-default disabled:text-zinc-300', ym === cur ? 'bg-ink text-paper' : 'hover:bg-panel2')}>{mn.slice(0, 3)}</button>
+                  className={cx('h-11 rounded-full text-sm font-semibold cursor-pointer disabled:cursor-default disabled:text-zinc-300', ym === cur ? 'bg-ink text-paper' : 'hover:bg-panel2')}>{mn.slice(0, 3)}</button>
               )
             })}
           </div>

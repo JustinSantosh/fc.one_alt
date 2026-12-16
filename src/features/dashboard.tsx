@@ -8,34 +8,33 @@ import { AdmissionWizard, ScoreRing, fmtDate, statusBadge } from './admissions'
 import { MarkModal, attBadge } from './attendance'
 import { roleUser, useApp } from '../lib/app'
 
+// Fees per month. The details pop up only while a bar is hovered (or focused / tapped).
 export function FinanceChart() {
   const data = api.finance()
-  const [hover, setHover] = useState(data.length - 2)
+  const [hover, setHover] = useState<number | null>(null)
   const max = Math.max(...data.map(d => d.fees))
   const colors = ['bg-purple', 'hatch', 'bg-orange', 'hatch', 'bg-lime', 'bg-sun']
-  const h = data[hover]
   return (
-    <div className="relative">
-      <div className="flex h-60 items-end gap-3 pt-24">
-        {data.map((d, i) => (
-          <button key={d.month} onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} onClick={() => setHover(i)} className="flex flex-1 cursor-pointer flex-col items-center gap-2">
-            <div className="flex h-36 w-full max-w-12 items-end">
-              <div className={cx('relative w-full rounded-full transition-all', hover === i ? 'ring-2 ring-ink ring-offset-2 ring-offset-panel' : '', colors[i])} style={{ height: `${(d.fees / max) * 100}%` }}>
-                {hover === i && (
-                  /* tooltip sits right above the bar you are pointing at */
-                  <div className={cx('pointer-events-none absolute bottom-[calc(100%+10px)] z-10 w-44 rounded-2xl bg-panel p-3 text-left text-xs shadow-xl ring-1 ring-line',
-                    i === 0 ? 'left-0' : i === data.length - 1 ? 'right-0' : 'left-1/2 -translate-x-1/2')}>
-                    <p className="mb-1.5 text-sm font-semibold">{h.month} 2026</p>
-                    <p className="flex justify-between gap-4"><span><b className="text-orange">●</b> Fees</span><b>{inr(h.fees)}</b></p>
-                    <p className="flex justify-between gap-4"><span><b className="text-mint">●</b> Expenses</span><b>-{inr(h.expenses)}</b></p>
-                  </div>
-                )}
-              </div>
+    <div className="flex h-60 items-end gap-3 pt-24" onMouseLeave={() => setHover(null)}>
+      {data.map((d, i) => (
+        <button key={d.month} aria-label={`${d.month} 2026: fees ${inr(d.fees)}, expenses ${inr(d.expenses)}`}
+          onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} onBlur={() => setHover(null)} onClick={() => setHover(hover === i ? null : i)}
+          className="group flex flex-1 cursor-pointer flex-col items-center gap-2 outline-none">
+          <div className="flex h-36 w-full max-w-12 items-end">
+            <div className={cx('relative w-full rounded-full transition-all group-focus-visible:ring-2 group-focus-visible:ring-ink', hover === i && 'brightness-95', colors[i])} style={{ height: `${(d.fees / max) * 100}%` }}>
+              {hover === i && (
+                <div className={cx('pop pointer-events-none absolute bottom-[calc(100%+10px)] z-10 w-44 rounded-2xl bg-panel p-3 text-left text-xs shadow-xl ring-1 ring-line',
+                  i === 0 ? 'left-0' : i === data.length - 1 ? 'right-0' : 'left-1/2 -translate-x-1/2')}>
+                  <p className="mb-1.5 text-sm font-semibold">{d.month} 2026</p>
+                  <p className="flex justify-between gap-4"><span><b className="text-orange">●</b> Fees</span><b>{inr(d.fees)}</b></p>
+                  <p className="flex justify-between gap-4"><span><b className="text-mint">●</b> Expenses</span><b>-{inr(d.expenses)}</b></p>
+                </div>
+              )}
             </div>
-            <span className={cx('text-xs', hover === i ? 'font-semibold text-ink' : 'text-mute')}>{d.month}</span>
-          </button>
-        ))}
-      </div>
+          </div>
+          <span className={cx('text-xs', hover === i ? 'font-semibold text-ink' : 'text-mute')}>{d.month}</span>
+        </button>
+      ))}
     </div>
   )
 }
@@ -54,6 +53,7 @@ function Capacity() {
 }
 
 function TutorDashboard() {
+  const [mark, setMark] = useState(false)
   const me = api.staffMember(roleUser.tutor.staffId!)!
   const myCourses = api.courses().filter(c => c.coachId === me.id)
   const myStudents = api.students().filter(s => myCourses.some(c => c.id === s.courseId))
@@ -63,6 +63,7 @@ function TutorDashboard() {
       <div className="grid content-start gap-4">
         <h1 className="text-[38px] font-semibold leading-[1.05] tracking-tight">Good morning,<br />{me.name.split(' ')[0]}</h1>
         <p className="text-sm text-mute">Tuesday, 15 Dec 2026 · checked in at 05:48</p>
+        <Button variant="primary" size="lg" icon={<Fingerprint size={18} />} onClick={() => setMark(true)}>Mark attendance</Button>
         <Card className="grid place-items-center gap-2 text-center" title="My score" sub="November 2026"><ScoreRing score={me.score} size={120} /></Card>
       </div>
       <div className="grid content-start gap-5">
@@ -79,6 +80,7 @@ function TutorDashboard() {
           })}
         </Table>
       </div>
+    <MarkModal open={mark} onClose={() => setMark(false)} />
     </div>
   )
 }
@@ -147,7 +149,7 @@ export default function Dashboard() {
             <Stat icon={<CalendarCheck size={16} />} label="Attendance" value="56" sub="Daily average" trend={-1.3} />
             <Stat icon={<UserRound size={16} />} label="Staff" value="7" sub="6 present today" trend={3.6} />
           </div>
-          <Card title="Fees vs expenses" sub="Tap a month" className="xl:pb-3"><FinanceChart /></Card>
+          <Card title="Fees vs expenses" sub="Hover a month to see the numbers" className="xl:pb-3"><FinanceChart /></Card>
         </div>
 
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
