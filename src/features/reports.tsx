@@ -24,8 +24,8 @@ export default function Reports() {
         <Card title="Fees and expenses" sub="Last 6 months, in ₹ thousand"><FinanceChart /></Card>
         <div className="grid gap-3">
           {reports.map(r => (
-            <div key={r.title} className="card flex flex-wrap items-center gap-3 p-4">
-              <span className="grid size-10 place-items-center rounded-xl bg-panel2 border border-line text-lime">{r.icon}</span>
+            <div key={r.title} className="card flex flex-wrap items-center gap-3 rounded-[24px] p-4">
+              <span className="grid size-10 place-items-center rounded-full bg-lime text-ink">{r.icon}</span>
               <div className="flex-1"><p className="font-semibold">{r.title}</p><p className="text-xs text-mute">{r.sub} · {r.freq}</p></div>
               <div className="flex gap-2">
                 <Button size="sm" icon={<FileSpreadsheet size={14} />} onClick={() => toast(r.title + ' downloaded')}>Excel</Button>

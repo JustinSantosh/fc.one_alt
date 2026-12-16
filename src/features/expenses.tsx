@@ -58,7 +58,7 @@ export default function Expenses() {
               </Row>
             ))}
           </Table>
-          <p className="mt-2 text-right text-sm">Day total <b className="ml-2 text-lg text-lime">{inr(total)}</b></p>
+          <p className="mt-2 text-right text-sm">Day total <b className="ml-2 text-2xl text-ink">{inr(total)}</b></p>
         </div>
         <Card title="By category" sub="This month">
           {[['Utilities', 14200], ['Refreshments', 9800], ['Maintenance', 7200], ['Equipment', 5400], ['Supplies', 2400]].map(([c, v], i) => (

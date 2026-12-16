@@ -37,9 +37,9 @@ export function AdmissionWizard({ open, onClose }: { open: boolean; onClose: () 
         </div>
       )}
       {step === 1 && (
-        <div className="grid place-items-center gap-4 rounded-2xl border border-dashed border-line bg-panel2/50 py-10 text-center">
+        <div className="grid place-items-center gap-4 rounded-[24px] border border-dashed border-zinc-300 bg-panel2 py-10 text-center">
           <Avatar name="Tanvi Mishra" size={110} />
-          <p className="text-sm text-zinc-300">Take a photo with the desk camera or upload one.</p>
+          <p className="text-sm text-zinc-600">Take a photo with the desk camera or upload one.</p>
           <div className="flex gap-2">
             <Button variant="white" icon={<Camera size={16} />}>Take photo</Button>
             <Button icon={<Plus size={16} />}>Upload</Button>
@@ -55,7 +55,7 @@ export function AdmissionWizard({ open, onClose }: { open: boolean; onClose: () 
             </Select>
           </Field>
           <div>
-            <span className="mb-1.5 block text-sm text-zinc-300">Plan</span>
+            <span className="mb-1.5 block text-sm text-zinc-600">Plan</span>
             <div className="flex flex-wrap gap-2">{[1, 3, 6, 12].map(m => <Chip key={m} active={plan === m} onClick={() => setPlan(m)}>{m} month{m > 1 ? 's' : ''}</Chip>)}</div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -65,8 +65,8 @@ export function AdmissionWizard({ open, onClose }: { open: boolean; onClose: () 
             <Field label="Discount"><Input defaultValue="0" /></Field>
           </div>
           <div className="flex items-center justify-between rounded-2xl bg-panel2 p-4">
-            <span className="text-sm text-zinc-300">Total payable</span>
-            <span className="text-2xl font-semibold text-lime">{inr(c.feeMonthly * plan)}</span>
+            <span className="text-sm text-zinc-600">Total payable</span>
+            <span className="text-3xl font-bold text-ink">{inr(c.feeMonthly * plan)}</span>
           </div>
         </div>
       )}
@@ -216,9 +216,9 @@ function StaffProfile({ m, onClose }: { m: Staff | null; onClose: () => void }) 
 }
 
 export function ScoreRing({ score, size = 76 }: { score: number; size?: number }) {
-  const color = score >= 85 ? '#c8f26d' : score >= 70 ? '#f4e46a' : '#ff8a4c'
+  const color = score >= 85 ? '#a8e03a' : score >= 70 ? '#f2cf3a' : '#ff9a5c'
   return (
-    <div className="grid place-items-center rounded-full" style={{ width: size, height: size, background: `conic-gradient(${color} ${score * 3.6}deg, #2a2a2e 0)` }}>
+    <div className="grid place-items-center rounded-full" style={{ width: size, height: size, background: `conic-gradient(${color} ${score * 3.6}deg, #ececef 0)` }}>
       <div className="grid place-items-center rounded-full bg-panel" style={{ width: size - 12, height: size - 12 }}>
         <span className="text-lg font-bold leading-none">{score}<span className="block text-center text-[10px] font-medium text-mute">/100</span></span>
       </div>
@@ -227,11 +227,11 @@ export function ScoreRing({ score, size = 76 }: { score: number; size?: number }
 }
 
 const Info = ({ label, value, accent }: { label: string; value: string; accent?: boolean }) => (
-  <div className="rounded-2xl bg-panel2 p-3"><p className="text-xs text-mute">{label}</p><p className={accent ? 'font-semibold text-orange' : 'font-semibold'}>{value}</p></div>
+  <div className="rounded-2xl bg-panel2 p-3"><p className="text-xs text-mute">{label}</p><p className={accent ? 'font-semibold text-warn' : 'font-semibold'}>{value}</p></div>
 )
 
 export function MonthStrip({ grid }: { grid: string[] }) {
-  const tone: Record<string, string> = { P: 'bg-lime text-black', L: 'bg-sun text-black', A: 'bg-rose/80 text-black', '-': 'bg-panel2 text-mute', '': 'border border-line text-mute' }
+  const tone: Record<string, string> = { P: 'bg-lime text-black', L: 'bg-sun text-black', A: 'bg-rose text-black', '-': 'bg-panel2 text-mute', '': 'border border-line text-mute' }
   return (
     <div>
       <div className="grid grid-cols-7 gap-1.5 sm:grid-cols-[repeat(16,minmax(0,1fr))]">
@@ -278,7 +278,7 @@ export default function Admissions() {
                 <td>{api.course(s.courseId)?.name}</td>
                 <td>{fmtDate(s.expiresOn)}</td>
                 <td>{statusBadge(s.status)}</td>
-                <td>{s.fingerprint ? <Fingerprint size={18} className="text-mint" /> : <Fingerprint size={18} className="text-rose" />}</td>
+                <td>{s.fingerprint ? <Fingerprint size={18} className="text-good" /> : <Fingerprint size={18} className="text-bad" />}</td>
                 <td>{s.phone}</td>
                 <td>{s.lastVisit}</td>
               </Row>
@@ -290,7 +290,7 @@ export default function Admissions() {
       {tab === 'staff' && (
         <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {api.staff().map(m => (
-            <button key={m.id} onClick={() => setMember(m)} className="card p-5 text-left hover:border-zinc-600 cursor-pointer">
+            <button key={m.id} onClick={() => setMember(m)} className="card p-5 text-left hover:shadow-lg transition cursor-pointer">
               <div className="flex items-start gap-3">
                 <Avatar name={m.name} size={52} />
                 <div className="flex-1"><p className="text-lg font-semibold">{m.name}</p><p className="text-sm text-mute">{m.role}</p></div>
@@ -305,9 +305,9 @@ export default function Admissions() {
 
       {tab === 'fees' && (
         <div className="mt-5 grid gap-4 lg:grid-cols-3">
-          <Card title="Collected this month" sub="1–15 December"><p className="text-3xl font-semibold text-lime">{inr(141000)}</p></Card>
-          <Card title="Pending" sub="4 students"><p className="text-3xl font-semibold text-orange">{inr(7400)}</p></Card>
-          <Card title="Overdue" sub="2 inactive members"><p className="text-3xl font-semibold text-rose">{inr(4800)}</p></Card>
+          <Card title="Collected this month" sub="1–15 December"><p className="text-4xl font-bold text-ink">{inr(141000)}</p></Card>
+          <Card title="Pending" sub="4 students"><p className="text-4xl font-bold text-warn">{inr(7400)}</p></Card>
+          <Card title="Overdue" sub="2 inactive members"><p className="text-4xl font-bold text-bad">{inr(4800)}</p></Card>
           <div className="lg:col-span-3">
             <Table head={['Student', 'Course', 'Due on', 'Amount', 'Status', '']}>
               {api.students().filter(s => s.feesDue > 0).map(s => (
