@@ -1,8 +1,9 @@
 // Dashboard, in the light mobile-app style (grey ground, white cards, black pills, lime highlights).
 import { useState } from 'react'
-import { CalendarCheck, Fingerprint, IndianRupee, Plus, Search, Smartphone, Users, UserRound } from 'lucide-react'
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, CalendarCheck, Fingerprint, IndianRupee, Plus, Search, Smartphone, Users, UserRound } from 'lucide-react'
 import { api, inr } from '../services/api'
-import { Avatar, Badge, Button, Card, CornerLink, Input, Row, Stat, Table, accent, cx } from '../components/ui'
+import { Avatar, Badge, Button, Card, CornerLink, Input, Row, Select, Stat, Table, accent, cx } from '../components/ui'
+import type { Student } from '../data/types'
 import { AdmissionWizard, ScoreRing, fmtDate, statusBadge } from './admissions'
 import { MarkModal, attBadge } from './attendance'
 import { roleUser, useApp } from '../lib/app'
@@ -15,16 +16,21 @@ export function FinanceChart() {
   const h = data[hover]
   return (
     <div className="relative">
-      <div className="pointer-events-none absolute right-2 top-0 z-10 rounded-2xl bg-panel p-3 text-xs shadow-xl ring-1 ring-line">
-        <p className="mb-1.5 text-sm font-semibold">{h.month} 2026</p>
-        <p className="flex justify-between gap-6"><span><b className="text-orange">●</b> Fees</span><b>{inr(h.fees)}</b></p>
-        <p className="flex justify-between gap-6"><span><b className="text-mint">●</b> Expenses</span><b>-{inr(h.expenses)}</b></p>
-      </div>
-      <div className="flex h-52 items-end gap-3 pt-16">
+      <div className="flex h-60 items-end gap-3 pt-24">
         {data.map((d, i) => (
           <button key={d.month} onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} onClick={() => setHover(i)} className="flex flex-1 cursor-pointer flex-col items-center gap-2">
             <div className="flex h-36 w-full max-w-12 items-end">
-              <div className={cx('w-full rounded-full transition-all', hover === i ? 'ring-2 ring-ink ring-offset-2' : '', colors[i])} style={{ height: `${(d.fees / max) * 100}%` }} />
+              <div className={cx('relative w-full rounded-full transition-all', hover === i ? 'ring-2 ring-ink ring-offset-2 ring-offset-panel' : '', colors[i])} style={{ height: `${(d.fees / max) * 100}%` }}>
+                {hover === i && (
+                  /* tooltip sits right above the bar you are pointing at */
+                  <div className={cx('pointer-events-none absolute bottom-[calc(100%+10px)] z-10 w-44 rounded-2xl bg-panel p-3 text-left text-xs shadow-xl ring-1 ring-line',
+                    i === 0 ? 'left-0' : i === data.length - 1 ? 'right-0' : 'left-1/2 -translate-x-1/2')}>
+                    <p className="mb-1.5 text-sm font-semibold">{h.month} 2026</p>
+                    <p className="flex justify-between gap-4"><span><b className="text-orange">●</b> Fees</span><b>{inr(h.fees)}</b></p>
+                    <p className="flex justify-between gap-4"><span><b className="text-mint">●</b> Expenses</span><b>-{inr(h.expenses)}</b></p>
+                  </div>
+                )}
+              </div>
             </div>
             <span className={cx('text-xs', hover === i ? 'font-semibold text-ink' : 'text-mute')}>{d.month}</span>
           </button>
@@ -77,17 +83,30 @@ function TutorDashboard() {
   )
 }
 
+type SortKey = 'expiry' | 'age' | 'status' | 'visit'
+const visitDays = (v: string) => (v === 'Today' ? 0 : v === 'Yesterday' ? 1 : v.includes('week') ? 7 * (parseInt(v) || 1) : v.includes('month') ? 30 * (parseInt(v) || 1) : 99)
+const statusRank: Record<Student['status'], number> = { due: 0, inactive: 1, active: 2 }
+const sorters: Record<SortKey, (a: Student, b: Student) => number> = {
+  expiry: (a, b) => a.expiresOn.localeCompare(b.expiresOn),
+  age: (a, b) => a.age - b.age,
+  status: (a, b) => statusRank[a.status] - statusRank[b.status],
+  visit: (a, b) => visitDays(a.lastVisit) - visitDays(b.lastVisit),
+}
+
 export default function Dashboard() {
   const { go, role } = useApp()
   const [wizard, setWizard] = useState(false)
   const [mark, setMark] = useState(false)
   const [q, setQ] = useState('')
+  const [sort, setSort] = useState<SortKey>('expiry')
+  const [asc, setAsc] = useState(true)
   if (role === 'tutor') return <TutorDashboard />
   const user = roleUser[role]
-  const members = api.students().filter(s => s.name.toLowerCase().includes(q.toLowerCase())).sort((a, b) => a.expiresOn.localeCompare(b.expiresOn)).slice(0, 6)
+  const members = api.students().filter(s => s.name.toLowerCase().includes(q.toLowerCase()))
+    .sort((a, b) => (asc ? 1 : -1) * (sorters[sort](a, b) || a.name.localeCompare(b.name))).slice(0, 8)
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+    <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)] 2xl:grid-cols-[340px_minmax(0,1fr)]">
       {/* left column */}
       <aside className="grid content-start gap-4">
         <div>
@@ -167,7 +186,14 @@ export default function Dashboard() {
             <h2 className="text-2xl font-semibold">All members</h2>
             <div className="relative w-full max-w-64"><Search size={16} className="absolute left-4 top-4 text-mute" /><Input className="!bg-panel pl-10" placeholder="Search" value={q} onChange={e => setQ(e.target.value)} /></div>
           </div>
-          <p className="mb-1 text-right text-xs text-mute">Sorted by: <b className="text-ink">Expiring soon</b></p>
+          <div className="mb-1 flex flex-wrap items-center justify-end gap-2 text-sm text-mute">
+            Sort by
+            <Select pill aria-label="Sort members by" value={sort} onChange={e => setSort(e.target.value as SortKey)} className="min-w-44">
+              <option value="expiry">Expiry date</option><option value="age">Age</option><option value="status">Status</option><option value="visit">Last visit</option>
+            </Select>
+            <button onClick={() => setAsc(!asc)} aria-label={asc ? 'Ascending, switch to descending' : 'Descending, switch to ascending'} title={asc ? 'Ascending' : 'Descending'}
+              className="grid size-11 place-items-center rounded-full bg-panel text-ink cursor-pointer hover:bg-panel2">{asc ? <ArrowUpNarrowWide size={18} /> : <ArrowDownWideNarrow size={18} />}</button>
+          </div>
           <Table head={['Member name', 'Expires', 'Age', 'Status', 'Phone', 'Last visit']}>
             {members.map(s => (
               <Row key={s.id} onClick={() => go('admissions')}>

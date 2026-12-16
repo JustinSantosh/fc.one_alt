@@ -1,7 +1,8 @@
 // Reports hub: every report the doc mentions, with download / email buttons.
 import { CalendarCheck, Download, FileSpreadsheet, Mail, ReceiptIndianRupee, Star, Users, Wallet } from 'lucide-react'
-import type { ReactNode } from 'react'
-import { Button, Card, Chip, PageTitle, useToast } from '../components/ui'
+import { useState, type ReactNode } from 'react'
+import { Button, Card, Chip, DateInput, PageTitle, useToast } from '../components/ui'
+import { TODAY } from '../components/pickers'
 import { FinanceChart } from './dashboard'
 
 const reports: { icon: ReactNode; title: string; sub: string; freq: string }[] = [
@@ -16,10 +17,14 @@ const reports: { icon: ReactNode; title: string; sub: string; freq: string }[] =
 
 export default function Reports() {
   const toast = useToast()
+  const [range, setRange] = useState('This month')
   return (
     <>
       <PageTitle title="Reports" sub="Download any report as Excel or email it to the admin" />
-      <div className="mb-5 flex flex-wrap gap-2"><Chip>Today</Chip><Chip>This week</Chip><Chip active>This month</Chip><Chip>Custom range</Chip></div>
+      <div className="mb-5 flex flex-wrap items-center gap-2">
+        {['Today', 'This week', 'This month', 'Custom range'].map(r => <Chip key={r} active={range === r} onClick={() => setRange(r)}>{r}</Chip>)}
+        {range === 'Custom range' && <span className="flex flex-wrap items-center gap-2"><DateInput pill aria-label="From" defaultValue="2026-12-01" max={TODAY} /><span className="text-sm text-mute">to</span><DateInput pill aria-label="To" defaultValue={TODAY} max={TODAY} /></span>}
+      </div>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Card title="Fees and expenses" sub="Last 6 months, in ₹ thousand"><FinanceChart /></Card>
         <div className="grid gap-3">

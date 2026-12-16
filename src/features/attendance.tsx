@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { CalendarDays, Fingerprint, Mail, PenLine, RefreshCw } from 'lucide-react'
 import { api } from '../services/api'
 import type { AttendanceEntry } from '../data/types'
-import { Avatar, Badge, Button, Chip, Field, Input, Modal, PageTitle, ReportPreview, Row, Select, Stat, Table, Tabs, useToast } from '../components/ui'
+import { Avatar, Badge, Button, Chip, Field, Modal, MonthInput, PageTitle, ReportPreview, Row, Select, Stat, Table, Tabs, TimeInput, useToast } from '../components/ui'
 import { MonthStrip } from './admissions'
 import { roleUser, useApp } from '../lib/app'
 
@@ -18,8 +18,8 @@ export function MarkModal({ open, onClose }: { open: boolean; onClose: () => voi
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Person"><Select>{[...api.students(), ...api.staff()].map(p => <option key={p.id}>{p.name}</option>)}</Select></Field>
         <Field label="Status"><Select><option>Present</option><option>Late</option><option>Absent</option></Select></Field>
-        <Field label="Check-in time"><Input type="time" defaultValue="07:05" /></Field>
-        <Field label="Check-out time"><Input type="time" /></Field>
+        <Field label="Check-in time"><TimeInput defaultValue="07:05" /></Field>
+        <Field label="Check-out time"><TimeInput /></Field>
         <div className="sm:col-span-2"><Field label="Reason"><Select><option>Fingerprint not recognised</option><option>Scanner offline</option><option>Forgot to scan</option></Select></Field></div>
       </div>
       <div className="mt-6 flex justify-end"><Button variant="primary" onClick={() => { toast('Attendance marked'); onClose() }}>Save</Button></div>
@@ -36,6 +36,7 @@ export default function Attendance() {
   const [report, setReport] = useState(false)
   const [syncing, setSyncing] = useState(false)
   const [person, setPerson] = useState('M101')
+  const [ym, setYm] = useState('2026-12')
 
   const all = api.attendanceToday()
   const rows = all.filter(a => a.kind === who)
@@ -115,11 +116,11 @@ export default function Attendance() {
       {tab === 'monthly' && (
         <div className="mt-4 card p-5">
           <div className="mb-4 flex flex-wrap items-end gap-3">
-            <div className="w-64"><Field label="Person"><Select value={person} onChange={e => setPerson(e.target.value)}>{[...api.students(), ...api.staff()].map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</Select></Field></div>
-            <div className="w-40"><Field label="Month"><Select><option>December 2026</option><option>November 2026</option></Select></Field></div>
+            <div className="w-full sm:w-64"><Field label="Person"><Select value={person} onChange={e => setPerson(e.target.value)}>{[...api.students(), ...api.staff()].map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</Select></Field></div>
+            <div className="w-full sm:w-56"><Field label="Month"><MonthInput value={ym} onChange={setYm} /></Field></div>
             <Button onClick={() => toast('Monthly report sent to admin')}>Send monthly report</Button>
           </div>
-          <MonthStrip grid={api.attendanceMonth(person)} />
+          <MonthStrip grid={api.attendanceMonth(person, ym)} ym={ym} />
           <p className="mt-4 text-sm text-mute">Staff monthly attendance feeds into their performance score.</p>
         </div>
       )}
