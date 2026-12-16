@@ -59,11 +59,11 @@ export function Stat({ icon, label, value, sub, trend }: { icon: ReactNode; labe
   const up = (trend ?? 0) >= 0
   return (
     <div className="card p-4">
-      <div className="flex items-center gap-2.5 text-sm text-zinc-600">
-        <span className="grid size-9 place-items-center rounded-full bg-panel2">{icon}</span>{label}
+      <div className="flex items-center gap-2 text-[13px] text-zinc-600 sm:gap-2.5 sm:text-sm">
+        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-panel2 sm:size-9">{icon}</span><span className="line-clamp-2 leading-tight">{label}</span>
       </div>
-      <div className="mt-4 flex items-center gap-2">
-        <span className="text-[38px] font-bold leading-none tracking-tight">{value}</span>
+      <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="text-[30px] font-bold leading-none tracking-tight sm:text-[38px]">{value}</span>
         {trend !== undefined && (
           <span className={cx('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold', up ? 'bg-lime text-black' : 'bg-rose text-black')}>
             {up ? <TrendingUp size={12} /> : <TrendingDown size={12} />}{Math.abs(trend)}%
@@ -124,10 +124,11 @@ export function Tabs<T extends string>({ value, onChange, items }: { value: T; o
 }
 
 /* ---------- Table ---------- */
-export function Table({ head, children }: { head: string[]; children: ReactNode }) {
+// right / center: 1-based column numbers to align that way (amounts on the right, toggles centred).
+export function Table({ head, children, right = [], center = [] }: { head: string[]; children: ReactNode; right?: number[]; center?: number[] }) {
   return (
     <div className="scroll-x">
-      <table className="w-full min-w-[720px] border-separate border-spacing-y-2 text-sm">
+      <table data-right={right.join(' ')} data-center={center.join(' ')} className="w-full min-w-[720px] border-separate border-spacing-y-2 text-sm">
         <thead><tr>{head.map(h => <th key={h} className="px-4 pb-1 text-left text-xs font-medium uppercase text-mute">{h}</th>)}</tr></thead>
         <tbody>{children}</tbody>
       </table>
@@ -135,7 +136,7 @@ export function Table({ head, children }: { head: string[]; children: ReactNode 
   )
 }
 export function Row({ children, onClick }: { children: ReactNode; onClick?: () => void }) {
-  return <tr onClick={onClick} className={cx('bg-panel [&>td]:px-4 [&>td]:py-3 [&>td:first-child]:rounded-l-[22px] [&>td:last-child]:rounded-r-[22px]', onClick && 'cursor-pointer hover:bg-panel2')}>{children}</tr>
+  return <tr onClick={onClick} className={cx('bg-panel [&>td]:whitespace-nowrap [&>td]:px-4 [&>td]:py-3 [&>td:first-child]:rounded-l-[22px] [&>td:last-child]:rounded-r-[22px]', onClick && 'cursor-pointer hover:bg-panel2')}>{children}</tr>
 }
 
 /* ---------- Modal ---------- */

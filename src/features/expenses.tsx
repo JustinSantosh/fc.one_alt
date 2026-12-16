@@ -47,7 +47,7 @@ export default function Expenses() {
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div>
           <div className="mb-2 flex flex-wrap items-center gap-3"><DateInput pill today aria-label="Day" value={day} onChange={setDay} marks={days} max={TODAY} /><span className="text-xs text-mute">Days with a dot have entries</span></div>
-          <Table head={['Time', 'Category', 'Description', 'Added by', 'Amount']}>
+          <Table head={['Time', 'Category', 'Description', 'Added by', 'Amount']} right={[5]}>
             {list.map(e => (
               <Row key={e.id}>
                 <td className="text-mute">{e.time}</td>
@@ -59,7 +59,7 @@ export default function Expenses() {
             ))}
           </Table>
           {list.length === 0 && <Empty>No expenses were entered on this day.</Empty>}
-          <p className="mt-2 text-right text-sm">Day total <b className="ml-2 text-2xl text-ink">{inr(total)}</b></p>
+          <p className="mt-2 pr-4 text-right text-sm">Day total <b className="ml-2 text-2xl text-ink">{inr(total)}</b></p>
         </div>
         <Card title="By category" sub="This month">
           {[['Utilities', 14200], ['Refreshments', 9800], ['Maintenance', 7200], ['Equipment', 5400], ['Supplies', 2400]].map(([c, v], i) => (

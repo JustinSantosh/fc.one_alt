@@ -29,10 +29,10 @@ export default function Reports() {
         <FinanceOverview />
         <div className="grid gap-3">
           {reports.map(r => (
-            <div key={r.title} className="card flex flex-wrap items-center gap-3 rounded-[24px] p-4">
+            <div key={r.title} className="card grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-3 rounded-[24px] p-4 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
               <span className="grid size-10 place-items-center rounded-full bg-lime text-black">{r.icon}</span>
-              <div className="flex-1"><p className="font-semibold">{r.title}</p><p className="text-xs text-mute">{r.sub} · {r.freq}</p></div>
-              <div className="flex gap-2">
+              <div><p className="font-semibold">{r.title}</p><p className="text-xs text-mute">{r.sub} · {r.freq}</p></div>
+              <div className="col-span-2 flex gap-2 pl-[52px] sm:col-span-1 sm:pl-0">
                 <Button size="sm" icon={<FileSpreadsheet size={14} />} onClick={() => toast(r.title + ' downloaded')}>Excel</Button>
                 <Button size="sm" icon={<Mail size={14} />} onClick={() => toast(r.title + ' emailed to admin')}>Email</Button>
               </div>
@@ -58,7 +58,7 @@ function FinanceOverview() {
         <div><h3 className="text-lg font-semibold">Fees and expenses</h3><p className="text-sm text-mute">Last 6 months · hover a month for details</p></div>
         <div className="flex gap-3 text-xs"><span className="flex items-center gap-1.5"><span className="size-3 rounded-full bg-lime" />Fees</span><span className="flex items-center gap-1.5"><span className="size-3 rounded-full bg-orange" />Expenses</span></div>
       </header>
-      <div className="mt-4 grid grid-cols-3 gap-3">
+      <div className="mt-4 grid gap-3 sm:grid-cols-3">
         {[['Fees collected', inr(fees), ''], ['Expenses', inr(spent), ''], ['Net', inr(fees - spent), 'bg-lime text-black']].map(([l, v, c]) => (
           <div key={l} className={cx('rounded-[20px] bg-panel2 p-3', c)}><p className="text-xs opacity-70">{l}</p><p className="mt-1 text-xl font-bold tracking-tight">{v}</p></div>
         ))}
@@ -90,7 +90,7 @@ function FinanceOverview() {
         </div>
       </div>
       <div className="mt-8 scroll-x">
-        <table className="w-full min-w-[420px] text-sm">
+        <table data-right="2 3 4" className="w-full min-w-[420px] text-sm">
           <thead><tr className="text-left text-xs text-mute">{['Month', 'Fees', 'Expenses', 'Net'].map(h => <th key={h} className="pb-2 font-medium">{h}</th>)}</tr></thead>
           <tbody>{data.map(d => (
             <tr key={d.month} className="border-t border-line"><td className="py-2 font-semibold">{d.month} 2026</td><td>{inr(d.fees)}</td><td className="text-mute">-{inr(d.expenses)}</td><td className="font-semibold">{inr(d.fees - d.expenses)}</td></tr>

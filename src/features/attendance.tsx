@@ -69,7 +69,7 @@ export default function Attendance() {
           <Button variant="primary" icon={<Mail size={16} />} onClick={() => setReport(true)}>Send daily report</Button>
         </>} />
 
-      <div className="mb-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Stat icon={<Fingerprint size={16} />} label="Students present" value={`${present('student')} / ${total('student')}`} sub="Today" trend={4.2} />
         <Stat icon={<Fingerprint size={16} />} label="Staff present" value={`${present('staff')} / ${total('staff')}`} sub="Today" trend={-1.3} />
         <Stat icon={<PenLine size={16} />} label="Manual entries" value={String(all.filter(a => a.source === 'manual').length)} sub="Need admin check" />
@@ -114,15 +114,7 @@ export default function Attendance() {
       )}
 
       {tab === 'monthly' && (
-        <div className="mt-4 card p-5">
-          <div className="mb-4 flex flex-wrap items-end gap-3">
-            <div className="w-full sm:w-64"><Field label="Person"><Select value={person} onChange={e => setPerson(e.target.value)}>{[...api.students(), ...api.staff()].map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</Select></Field></div>
-            <div className="w-full sm:w-56"><Field label="Month"><MonthInput value={ym} onChange={setYm} /></Field></div>
-            <Button onClick={() => toast('Monthly report sent to admin')}>Send monthly report</Button>
-          </div>
-          <MonthStrip grid={api.attendanceMonth(person, ym)} ym={ym} />
-          <p className="mt-4 text-sm text-mute">Staff monthly attendance feeds into their performance score.</p>
-        </div>
+        <MonthlyView person={person} setPerson={setPerson} ym={ym} setYm={setYm} onSend={() => toast('Monthly report sent to admin')} />
       )}
 
       <MarkModal open={mark} onClose={() => setMark(false)} />
@@ -137,5 +129,36 @@ export default function Attendance() {
         <p className="mt-3 text-xs text-mute">In the full app this goes out automatically every night at 9 PM.</p>
       </Modal>
     </>
+  )
+}
+
+// Monthly view: calendar on the left, that month's totals on the right so the card uses its full width.
+function MonthlyView({ person, setPerson, ym, setYm, onSend }: { person: string; setPerson: (v: string) => void; ym: string; setYm: (v: string) => void; onSend: () => void }) {
+  const grid = api.attendanceMonth(person, ym)
+  const count = (k: string) => grid.filter(g => g === k).length
+  const worked = count('P') + count('L') + count('A')
+  const rate = worked ? Math.round(((count('P') + count('L')) / worked) * 100) : 0
+  const rows: [string, number, string][] = [['Present', count('P'), 'bg-lime'], ['Late', count('L'), 'bg-sun'], ['Absent', count('A'), 'bg-rose'], ['Holidays', count('-'), 'bg-panel2 ring-1 ring-line'], ['Still to come', count(''), 'bg-panel border border-line']]
+  return (
+    <div className="mt-4 grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="card p-5">
+        <div className="mb-5 grid gap-3 sm:grid-cols-2">
+          <Field label="Person"><Select value={person} onChange={e => setPerson(e.target.value)}>{[...api.students(), ...api.staff()].map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</Select></Field>
+          <Field label="Month"><MonthInput value={ym} onChange={setYm} /></Field>
+        </div>
+        <MonthStrip grid={grid} ym={ym} fill />
+      </div>
+      <div className="card flex flex-col p-5">
+        <h3 className="text-lg font-semibold">{api.personName(person)}</h3>
+        <p className="text-sm text-mute">Month summary</p>
+        <div className="mt-5 flex items-end gap-2"><span className="text-[44px] font-bold leading-none tracking-tight">{rate}%</span><span className="pb-1 text-sm text-mute">attendance</span></div>
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-panel2"><div className="h-full rounded-full bg-lime" style={{ width: rate + '%' }} /></div>
+        <ul className="mt-5 grid gap-2 text-sm">
+          {rows.map(([l, n, c]) => <li key={l} className="flex items-center justify-between rounded-2xl bg-panel2 px-3 py-2.5"><span className="flex items-center gap-2.5"><span className={'size-3 rounded-full ' + c} />{l}</span><b className="font-semibold">{n} {n === 1 ? 'day' : 'days'}</b></li>)}
+        </ul>
+        <p className="mt-4 text-xs text-mute">Staff monthly attendance feeds into their performance score.</p>
+        <div className="mt-auto pt-5"><Button variant="primary" className="w-full" onClick={onSend}>Send monthly report</Button></div>
+      </div>
+    </div>
   )
 }

@@ -103,7 +103,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <header className="flex items-center gap-3 px-4 pt-5 md:px-8 2xl:px-12">
         <button onClick={() => go('dashboard')} className="flex items-center gap-3 cursor-pointer text-left">
           <span className="grid size-12 place-items-center rounded-full bg-black text-lime"><Dumbbell size={22} /></span>
-          <span className="whitespace-nowrap leading-tight">
+          <span className="whitespace-nowrap leading-tight lg:hidden xl:block">
             <span className="block text-xs text-mute">Welcome back</span>
             <span className="block text-base font-bold">{user.name}</span>
           </span>
@@ -123,7 +123,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
           <LookSwitch className="hidden sm:inline-flex" />
           <RoleSelect className="hidden sm:flex" />
-          <button aria-label="Search" className="hidden size-11 place-items-center rounded-full bg-panel sm:grid cursor-pointer"><Search size={18} /></button>
+          <button aria-label="Search" className="hidden size-11 place-items-center rounded-full bg-panel sm:grid lg:hidden xl:grid cursor-pointer"><Search size={18} /></button>
           <Notifications />
           <span className="hidden sm:block" title={`${user.name}, ${user.title}`}><Avatar name={user.name} size={44} /></span>
           <button aria-label="Menu" onClick={() => setMenu(!menu)} className="grid size-11 place-items-center rounded-full bg-panel lg:hidden cursor-pointer">{menu ? <X size={18} /> : <Menu size={18} />}</button>

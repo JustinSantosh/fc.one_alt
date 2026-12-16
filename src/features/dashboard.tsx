@@ -1,6 +1,6 @@
 // Dashboard, in the light mobile-app style (grey ground, white cards, black pills, lime highlights).
 import { useState } from 'react'
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, CalendarCheck, Fingerprint, IndianRupee, Plus, Search, Smartphone, Users, UserRound } from 'lucide-react'
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, CalendarCheck, Fingerprint, IndianRupee, Plus, Search, Users, UserRound } from 'lucide-react'
 import { api, inr } from '../services/api'
 import { Avatar, Badge, Button, Card, CornerLink, Input, Row, Select, Stat, Table, accent, cx } from '../components/ui'
 import type { Student } from '../data/types'
@@ -108,14 +108,14 @@ export default function Dashboard() {
     .sort((a, b) => (asc ? 1 : -1) * (sorters[sort](a, b) || a.name.localeCompare(b.name))).slice(0, 8)
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)] 2xl:grid-cols-[340px_minmax(0,1fr)]">
-      {/* left column */}
-      <aside className="grid content-start gap-4">
-        <div>
+    <div className="grid gap-6 xl:grid-cols-[300px_minmax(0,1fr)] 2xl:grid-cols-[340px_minmax(0,1fr)]">
+      {/* left column: a side rail on wide screens, a two-column block above the main content below that */}
+      <aside className="grid content-start gap-4 sm:grid-cols-2 xl:grid-cols-1">
+        <div className="sm:col-span-2 xl:col-span-1">
           <p className="text-sm text-mute">15 Dec 2026, 07:20 am · Hi {user.name.split(' ')[0]}</p>
           <h1 className="mt-2 text-[36px] font-light leading-[1.08] tracking-tight text-zinc-500">Manage your <b className="font-bold text-ink">gym</b><br /><b className="font-bold text-ink">Track</b> members</h1>
         </div>
-        <div className="flex items-end justify-between gap-3">
+        <div className="flex items-end justify-between gap-3 sm:col-span-2 xl:col-span-1">
           <div className="flex items-center gap-2">
             <span className="text-[72px] font-light leading-none tracking-tighter">67</span>
             <span className="rounded-full bg-sun px-1.5 py-2 text-black text-[10px] font-semibold [writing-mode:vertical-rl] rotate-180">Inside now</span>
@@ -131,19 +131,18 @@ export default function Dashboard() {
         <Button variant="primary" size="lg" icon={<Plus size={18} />} onClick={() => setWizard(true)}>New admission</Button>
         <Button size="lg" icon={<Fingerprint size={18} />} onClick={() => setMark(true)}>Mark attendance</Button>
         <Capacity />
-        <div className="relative overflow-hidden rounded-[28px] bg-lime p-5 text-black">
+        <div className="relative flex flex-col items-start overflow-hidden rounded-[28px] bg-lime p-5 text-black">
           <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold">Optional extra</span>
           <h3 className="mt-3 text-2xl font-semibold leading-tight">Online fees &amp; reminders</h3>
-          <p className="mt-1 text-sm text-black/70">Members pay by UPI from a WhatsApp link. Reminders go out before the due date.</p>
-          <Smartphone className="absolute -right-4 -top-2 opacity-20" size={110} />
-          <button className="mt-5 h-12 w-full cursor-pointer rounded-full bg-black font-semibold text-white hover:bg-neutral-800" onClick={() => go('admissions')}>See fees due</button>
+          <p className="mb-5 mt-1 text-sm text-black/70">Members pay by UPI from a WhatsApp link. Reminders go out before the due date.</p>
+          <button className="mt-auto h-12 w-full shrink-0 cursor-pointer rounded-full bg-black font-semibold text-white hover:bg-neutral-800" onClick={() => go('admissions')}>See fees due</button>
         </div>
       </aside>
 
       {/* main */}
       <div className="grid content-start gap-6">
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
             <Stat icon={<IndianRupee size={16} />} label="Fees collected" value="₹1.41L" sub="1–15 December" trend={2.1} />
             <Stat icon={<Users size={16} />} label="Members" value="89" sub="Active members" trend={-1.8} />
             <Stat icon={<CalendarCheck size={16} />} label="Attendance" value="56" sub="Daily average" trend={-1.3} />
@@ -153,11 +152,11 @@ export default function Dashboard() {
         </div>
 
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-          <div>
+          <div className="flex flex-col">
             <div className="mb-3 flex items-center justify-between"><h2 className="text-2xl font-semibold">Tutors</h2><Button size="sm" variant="ghost" onClick={() => go('performance')}>All scores</Button></div>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid flex-1 gap-4 sm:grid-cols-2">
               {api.tutors().slice(0, 2).map((t, i) => (
-                <div key={t.id} className={cx('card relative overflow-hidden p-5', i === 0 && '-rotate-1')}>
+                <div key={t.id} className="card relative h-full overflow-hidden p-5">
                   <div className="flex items-start justify-between">
                     <div><p className="text-lg font-semibold">{t.name}</p><p className="text-sm text-mute">Personal trainer</p></div>
                     <CornerLink onClick={() => go('performance')} />
@@ -172,9 +171,9 @@ export default function Dashboard() {
               ))}
             </div>
           </div>
-          <div>
+          <div className="flex flex-col">
             <div className="mb-3 flex items-center justify-between"><h2 className="text-2xl font-semibold">Courses</h2><Button size="sm" variant="ghost" onClick={() => go('settings')}>Manage</Button></div>
-            <div className="card flex flex-wrap content-start gap-2 p-4">
+            <div className="card flex flex-1 flex-wrap content-start gap-2 p-5">
               {api.courses().map(c => (
                 <span key={c.id} className={cx('rounded-full px-3 py-1.5 text-xs font-semibold', accent[c.color])}>{c.name}</span>
               ))}
@@ -186,15 +185,14 @@ export default function Dashboard() {
         <div>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-2xl font-semibold">All members</h2>
-            <div className="relative w-full max-w-64"><Search size={16} className="absolute left-4 top-4 text-mute" /><Input className="!bg-panel pl-10" placeholder="Search" value={q} onChange={e => setQ(e.target.value)} /></div>
-          </div>
-          <div className="mb-1 flex flex-wrap items-center justify-end gap-2 text-sm text-mute">
-            Sort by
-            <Select pill aria-label="Sort members by" value={sort} onChange={e => setSort(e.target.value as SortKey)} className="min-w-44">
-              <option value="expiry">Expiry date</option><option value="age">Age</option><option value="status">Status</option><option value="visit">Last visit</option>
-            </Select>
-            <button onClick={() => setAsc(!asc)} aria-label={asc ? 'Ascending, switch to descending' : 'Descending, switch to ascending'} title={asc ? 'Ascending' : 'Descending'}
-              className="grid size-11 place-items-center rounded-full bg-panel text-ink cursor-pointer hover:bg-panel2">{asc ? <ArrowUpNarrowWide size={18} /> : <ArrowDownWideNarrow size={18} />}</button>
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+              <div className="relative w-full sm:w-64"><Search size={16} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-mute" /><Input className="!h-11 !rounded-full !bg-panel pl-10" placeholder="Search" value={q} onChange={e => setQ(e.target.value)} /></div>
+              <Select pill aria-label="Sort members by" value={sort} onChange={e => setSort(e.target.value as SortKey)} className="min-w-40 flex-1 sm:flex-none">
+                <option value="expiry">Sort: Expiry date</option><option value="age">Sort: Age</option><option value="status">Sort: Status</option><option value="visit">Sort: Last visit</option>
+              </Select>
+              <button onClick={() => setAsc(!asc)} aria-label={asc ? 'Ascending, switch to descending' : 'Descending, switch to ascending'} title={asc ? 'Ascending' : 'Descending'}
+                className="grid size-11 shrink-0 place-items-center rounded-full bg-panel text-ink cursor-pointer hover:bg-panel2">{asc ? <ArrowUpNarrowWide size={18} /> : <ArrowDownWideNarrow size={18} />}</button>
+            </div>
           </div>
           <Table head={['Member name', 'Expires', 'Age', 'Status', 'Phone', 'Last visit']}>
             {members.map(s => (
