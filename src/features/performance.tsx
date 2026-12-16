@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { ClipboardEdit, Mail, Star } from 'lucide-react'
 import { api } from '../services/api'
-import { Avatar, Badge, Button, Card, Chip, Field, Modal, PageTitle, Select, Textarea, cx, useToast } from '../components/ui'
+import { Avatar, Badge, Button, Card, Field, MonthInput, Modal, PageTitle, Select, Textarea, cx, useToast } from '../components/ui'
 import { ScoreRing } from './admissions'
 import { roleUser, useApp } from '../lib/app'
 
@@ -16,7 +16,7 @@ function ReviewForm({ open, onClose, by }: { open: boolean; onClose: () => void;
     <Modal open={open} onClose={onClose} title={by === 'Receptionist' ? 'Review by front desk' : 'Student feedback form'} wide>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Tutor"><Select>{api.tutors().map(t => <option key={t.id}>{t.name}</option>)}</Select></Field>
-        <Field label="Month"><Select><option>December 2026</option></Select></Field>
+        <Field label="Month"><MonthInput /></Field>
       </div>
       <div className="mt-5 grid gap-3">
         {qs.map((q, i) => (
@@ -86,8 +86,8 @@ export default function Performance() {
           ))}
           <h4 className="mb-2 mt-6 font-semibold">What students said</h4>
           {r.comments.map(c => <p key={c} className="mb-2 rounded-2xl bg-panel2 p-3 text-sm text-zinc-600">“{c}”</p>)}
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Chip active>November</Chip><Chip>October</Chip><Chip>September</Chip>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <span className="text-sm text-mute">Review month</span><MonthInput pill aria-label="Review month" defaultValue="2026-11" max="2026-11" className="bg-panel2" />
           </div>
         </Card>
       </div>

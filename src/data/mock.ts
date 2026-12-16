@@ -111,12 +111,14 @@ export const reviews: PerformanceReview[] = staff.map((m, i) => ({
   ].slice(0, 2 + (i % 2)),
 }))
 
-// Deterministic month grid of attendance for a person (P = present, A = absent, L = late, - = holiday)
-export function monthGrid(personId: string, days = 31): string[] {
-  const seed = personId.split('').reduce((a, c) => a + c.charCodeAt(0), 0)
+// Deterministic month grid of attendance for a person (P = present, A = absent, L = late, - = Sunday holiday, '' = not yet)
+export function monthGrid(personId: string, ym = '2026-12'): string[] {
+  const [y, m] = ym.split('-').map(Number)
+  const days = new Date(y, m, 0).getDate()
+  const seed = personId.split('').reduce((a, c) => a + c.charCodeAt(0), 0) + m
   return Array.from({ length: days }, (_, d) => {
-    if ((d + 1) % 7 === 0) return '-'
-    if (d + 1 > 15) return ''
+    if (new Date(y, m - 1, d + 1).getDay() === 0) return '-'
+    if (`${ym}-${String(d + 1).padStart(2, '0')}` > '2026-12-15') return ''
     const v = (seed * (d + 3)) % 11
     return v < 7 ? 'P' : v < 9 ? 'L' : 'A'
   })

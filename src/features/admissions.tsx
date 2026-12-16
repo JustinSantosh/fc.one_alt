@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { Camera, CreditCard, Fingerprint, Plus, Printer, Receipt, Search, UserPlus, Wallet } from 'lucide-react'
 import { api, inr } from '../services/api'
 import type { Staff, Student } from '../data/types'
-import { Avatar, Badge, Button, Card, Chip, Field, Input, Modal, PageTitle, Row, Scanner, Select, Steps, Table, Tabs, Textarea, useToast } from '../components/ui'
+import { Avatar, Badge, Button, Card, Chip, DateInput, Field, Input, Modal, PageTitle, Row, Scanner, Select, Steps, Table, Tabs, Textarea, cx, useToast } from '../components/ui'
+import { MONTHS, TODAY, firstWeekday } from '../components/pickers'
 
 export const statusBadge = (s: Student['status']) =>
   s === 'active' ? <Badge tone="good">Active</Badge> : s === 'due' ? <Badge tone="warn">Fees due</Badge> : <Badge tone="bad">Inactive</Badge>
@@ -26,7 +27,7 @@ export function AdmissionWizard({ open, onClose }: { open: boolean; onClose: () 
       {step === 0 && (
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Full name"><Input placeholder="e.g. Tanvi Mishra" defaultValue="Tanvi Mishra" /></Field>
-          <Field label="Date of birth"><Input type="date" defaultValue="2001-04-18" /></Field>
+          <Field label="Date of birth"><DateInput defaultValue="2001-04-18" max={TODAY} /></Field>
           <Field label="Phone"><Input placeholder="10-digit mobile" defaultValue="98273 45678" /></Field>
           <Field label="Email"><Input placeholder="name@email.com" defaultValue="tanvi.m@gmail.com" /></Field>
           <div className="sm:col-span-2"><Field label="Address"><Textarea defaultValue="Plot 12, Avanti Vihar, Raipur" /></Field></div>
@@ -121,7 +122,7 @@ function StaffWizard({ open, onClose }: { open: boolean; onClose: () => void }) 
           <Field label="Payment mode"><Select><option>Bank transfer</option><option>Cash</option><option>UPI</option></Select></Field>
           <Field label="Bank account"><Input defaultValue="XXXX XXXX 4521 · SBI" /></Field>
           <Field label="Incentive per student (₹)" hint="Optional"><Input defaultValue="100" /></Field>
-          <Field label="Joining date"><Input type="date" defaultValue="2026-12-16" /></Field>
+          <Field label="Joining date"><DateInput defaultValue="2026-12-16" /></Field>
         </div>
       )}
       <div className="mt-6 flex justify-between">
@@ -143,7 +144,7 @@ export function PaymentModal({ open, onClose, name, amount, kind }: { open: bool
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Amount (₹)"><Input defaultValue={amount.toLocaleString('en-IN')} /></Field>
         <Field label="Mode"><Select><option>UPI</option><option>Cash</option><option>Card</option><option>Bank transfer</option></Select></Field>
-        <Field label="Date"><Input type="date" defaultValue="2026-12-15" /></Field>
+        <Field label="Date"><DateInput defaultValue="2026-12-15" max={TODAY} /></Field>
         <Field label="Reference no."><Input placeholder="Optional" /></Field>
       </div>
       <div className="mt-6 flex flex-wrap justify-end gap-2">
@@ -230,14 +231,29 @@ const Info = ({ label, value, accent }: { label: string; value: string; accent?:
   <div className="rounded-2xl bg-panel2 p-3"><p className="text-xs text-mute">{label}</p><p className={accent ? 'font-semibold text-warn' : 'font-semibold'}>{value}</p></div>
 )
 
-export function MonthStrip({ grid }: { grid: string[] }) {
+// Attendance for one month, laid out as a real calendar (Monday first).
+export function MonthStrip({ grid, ym = '2026-12', compact }: { grid: string[]; ym?: string; compact?: boolean }) {
   const tone: Record<string, string> = { P: 'bg-lime text-black', L: 'bg-sun text-black', A: 'bg-rose text-black', '-': 'bg-panel2 text-mute', '': 'border border-line text-mute' }
+  const name: Record<string, string> = { P: 'Present', L: 'Late', A: 'Absent', '-': 'Holiday', '': 'Upcoming' }
+  const [y, m] = ym.split('-').map(Number)
+  const lead = firstWeekday(y, m - 1)
   return (
-    <div>
-      <div className="grid grid-cols-7 gap-1.5 sm:grid-cols-[repeat(16,minmax(0,1fr))]">
-        {grid.map((g, i) => <span key={i} title={`Dec ${i + 1}`} className={'grid h-8 place-items-center rounded-lg text-[11px] font-semibold ' + tone[g]}>{i + 1}</span>)}
+    <div className={compact ? '' : 'max-w-3xl'}>
+      <div className={cx('grid grid-cols-7 gap-1.5', !compact && 'sm:gap-2')}>
+        {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(w => <span key={w} className="pb-1 text-center text-xs font-semibold text-mute">{w}</span>)}
+        {Array.from({ length: lead }, (_, i) => <span key={'b' + i} />)}
+        {grid.map((g, i) => (
+          <span key={i} title={`${i + 1} ${MONTHS[m - 1]}: ${name[g]}`}
+            className={cx('relative grid place-items-center rounded-2xl text-sm font-semibold', compact ? 'h-10' : 'h-12 sm:h-14', tone[g], `${ym}-${String(i + 1).padStart(2, '0')}` === TODAY && 'ring-2 ring-ink ring-offset-2 ring-offset-panel')}>
+            {i + 1}
+          </span>
+        ))}
       </div>
-      <p className="mt-2 flex flex-wrap gap-3 text-xs text-mute"><span><b className="text-lime">■</b> Present</span><span><b className="text-sun">■</b> Late</span><span><b className="text-rose">■</b> Absent</span><span>■ Holiday</span></p>
+      <p className="mt-3 flex flex-wrap gap-2 text-xs">
+        {[['bg-lime', 'Present'], ['bg-sun', 'Late'], ['bg-rose', 'Absent'], ['bg-panel ring-1 ring-zinc-300', 'Holiday (Sunday)'], ['bg-panel border border-line', 'Upcoming']].map(([c, l]) => (
+          <span key={l} className="flex items-center gap-1.5 rounded-full bg-panel2 py-1 pl-1 pr-2.5"><span className={'size-4 rounded-full ' + c} />{l}</span>
+        ))}
+      </p>
     </div>
   )
 }

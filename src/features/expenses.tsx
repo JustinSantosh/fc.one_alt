@@ -2,8 +2,8 @@
 import { useState } from 'react'
 import { Mail, Plus, Receipt, Wallet } from 'lucide-react'
 import { api, inr } from '../services/api'
-import { Badge, Button, Card, Chip, Field, Input, Modal, PageTitle, ReportPreview, Row, Select, Stat, Table, useToast } from '../components/ui'
-import { fmtDate } from './admissions'
+import { Badge, Button, Card, DateInput, Empty, Field, Input, Modal, PageTitle, ReportPreview, Row, Select, Stat, Table, useToast } from '../components/ui'
+import { TODAY } from '../components/pickers'
 
 const cats = ['Equipment', 'Utilities', 'Supplies', 'Maintenance', 'Refreshments', 'Other'] as const
 
@@ -46,7 +46,7 @@ export default function Expenses() {
       </div>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div>
-          <div className="mb-1 flex flex-wrap gap-2">{days.map(d => <Chip key={d} active={d === day} onClick={() => setDay(d)}>{fmtDate(d)}</Chip>)}</div>
+          <div className="mb-2 flex flex-wrap items-center gap-3"><DateInput pill aria-label="Day" value={day} onChange={setDay} marks={days} max={TODAY} /><span className="text-xs text-mute">Days with a dot have entries</span></div>
           <Table head={['Time', 'Category', 'Description', 'Added by', 'Amount']}>
             {list.map(e => (
               <Row key={e.id}>
@@ -58,6 +58,7 @@ export default function Expenses() {
               </Row>
             ))}
           </Table>
+          {list.length === 0 && <Empty>No expenses were entered on this day.</Empty>}
           <p className="mt-2 text-right text-sm">Day total <b className="ml-2 text-2xl text-ink">{inr(total)}</b></p>
         </div>
         <Card title="By category" sub="This month">

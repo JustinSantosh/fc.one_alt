@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { Fingerprint, Pencil, Plus, Trash2 } from 'lucide-react'
 import { api, inr } from '../services/api'
-import { Avatar, Badge, Button, Card, Field, Input, Modal, PageTitle, Row, Select, Table, Tabs, accent, cx, useToast } from '../components/ui'
+import { Avatar, Badge, Button, Card, Field, Input, Modal, PageTitle, Row, Select, Table, TimeInput, Tabs, accent, cx, useToast } from '../components/ui'
 
 function CourseModal({ open, onClose, title }: { open: boolean; onClose: () => void; title: string }) {
   const toast = useToast()
@@ -77,7 +77,7 @@ export default function Settings() {
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Admin email"><Input defaultValue="admin@aakargym.in" /></Field>
             <Field label="Copy to"><Input defaultValue="owner@aakargym.in" /></Field>
-            <Field label="Daily report time"><Input type="time" defaultValue="21:00" /></Field>
+            <Field label="Daily report time"><TimeInput defaultValue="21:00" /></Field>
             <Field label="Format"><Select><option>Excel (.xlsx)</option><option>PDF</option></Select></Field>
           </div>
           <div className="mt-5 flex justify-end"><Button variant="primary" onClick={() => toast('Report settings saved')}>Save</Button></div>

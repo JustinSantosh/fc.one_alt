@@ -1,5 +1,5 @@
 // Shared component library: every screen builds from these pieces, so the look changes in one place.
-import { createContext, useContext, useState, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes } from 'react'
+import { createContext, useContext, useState, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes } from 'react'
 import { ArrowUpRight, CheckCircle2, Fingerprint, TrendingDown, TrendingUp, X } from 'lucide-react'
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
@@ -108,7 +108,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 }
 const inputCls = 'h-12 w-full rounded-2xl border border-transparent bg-panel2 px-4 text-base text-ink placeholder:text-zinc-400 outline-none focus:border-ink focus:bg-panel'
 export const Input = (p: InputHTMLAttributes<HTMLInputElement>) => <input {...p} className={cx(inputCls, p.className)} />
-export const Select = ({ children, ...p }: SelectHTMLAttributes<HTMLSelectElement>) => <select {...p} className={cx(inputCls, p.className)}>{children}</select>
+export { Select, DateInput, MonthInput, TimeInput, Calendar } from './pickers'
 export const Textarea = (p: InputHTMLAttributes<HTMLTextAreaElement>) => <textarea {...(p as object)} className={cx(inputCls, 'h-24 py-2')} />
 
 export function Tabs<T extends string>({ value, onChange, items }: { value: T; onChange: (v: T) => void; items: { id: T; label: string }[] }) {

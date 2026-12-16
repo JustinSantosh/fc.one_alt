@@ -14,7 +14,7 @@ export const api = {
   courses: () => db.courses,
   course: (id: string) => db.courses.find(c => c.id === id),
   attendanceToday: () => db.attendanceToday,
-  attendanceMonth: (personId: string) => db.monthGrid(personId),
+  attendanceMonth: (personId: string, ym = '2026-12') => db.monthGrid(personId, ym),
   expenses: () => db.expenses,
   payments: () => db.payments,
   finance: () => db.finance,
