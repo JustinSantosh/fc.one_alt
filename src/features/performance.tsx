@@ -59,7 +59,7 @@ export default function Performance() {
       {role !== 'tutor' && (
         <div className="mb-5 flex gap-3 overflow-x-auto pb-2">
           {tutors.map(t => (
-            <button key={t.id} onClick={() => setSel(t.id)} className={cx('card flex min-w-[220px] items-center gap-3 p-3 text-left cursor-pointer', sel === t.id && 'border-lime')}>
+            <button key={t.id} onClick={() => setSel(t.id)} className={cx('card flex min-w-[220px] shrink-0 items-center gap-3 p-3 text-left cursor-pointer', sel === t.id && 'border-lime')}>
               <Avatar name={t.name} size={42} />
               <div className="flex-1"><p className="font-semibold">{t.name}</p><p className="text-xs text-mute">{t.role}</p></div>
               <span className={cx('text-lg font-bold', t.score >= 85 ? 'text-good' : t.score >= 70 ? 'text-warn' : 'text-bad')}>{t.score}</span>

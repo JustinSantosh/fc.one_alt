@@ -232,13 +232,13 @@ const Info = ({ label, value, accent }: { label: string; value: string; accent?:
 )
 
 // Attendance for one month, laid out as a real calendar (Monday first).
-export function MonthStrip({ grid, ym = '2026-12', compact }: { grid: string[]; ym?: string; compact?: boolean }) {
+export function MonthStrip({ grid, ym = '2026-12', compact, fill }: { grid: string[]; ym?: string; compact?: boolean; fill?: boolean }) {
   const tone: Record<string, string> = { P: 'bg-lime text-black', L: 'bg-sun text-black', A: 'bg-rose text-black', '-': 'bg-panel2 text-mute', '': 'border border-line text-mute' }
   const name: Record<string, string> = { P: 'Present', L: 'Late', A: 'Absent', '-': 'Holiday', '': 'Upcoming' }
   const [y, m] = ym.split('-').map(Number)
   const lead = firstWeekday(y, m - 1)
   return (
-    <div className={compact ? '' : 'max-w-3xl'}>
+    <div className={compact || fill ? '' : 'max-w-3xl'}>
       <div className={cx('grid grid-cols-7 gap-1.5', !compact && 'sm:gap-2')}>
         {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(w => <span key={w} className="pb-1 text-center text-xs font-semibold text-mute">{w}</span>)}
         {Array.from({ length: lead }, (_, i) => <span key={'b' + i} />)}
@@ -250,7 +250,7 @@ export function MonthStrip({ grid, ym = '2026-12', compact }: { grid: string[]; 
         ))}
       </div>
       <p className="mt-3 flex flex-wrap gap-2 text-xs">
-        {[['bg-lime', 'Present'], ['bg-sun', 'Late'], ['bg-rose', 'Absent'], ['bg-panel ring-1 ring-zinc-300', 'Holiday (Sunday)'], ['bg-panel border border-line', 'Upcoming']].map(([c, l]) => (
+        {[['bg-lime', 'Present'], ['bg-sun', 'Late'], ['bg-rose', 'Absent'], ['bg-panel2 ring-1 ring-line', 'Holiday (Sunday)'], ['bg-panel border border-line', 'Upcoming']].map(([c, l]) => (
           <span key={l} className="flex items-center gap-1.5 rounded-full bg-panel2 py-1 pl-1 pr-2.5"><span className={'size-4 rounded-full ' + c} />{l}</span>
         ))}
       </p>
@@ -284,7 +284,7 @@ export default function Admissions() {
       {tab === 'students' && (
         <div className="mt-5">
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            <div className="relative w-full max-w-xs"><Search size={16} className="absolute left-3 top-3.5 text-mute" /><Input className="pl-9" placeholder="Search students" value={q} onChange={e => setQ(e.target.value)} /></div>
+            <div className="relative w-full max-w-xs"><Search size={16} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-mute" /><Input className="!h-11 !rounded-full !bg-panel pl-10" placeholder="Search students" value={q} onChange={e => setQ(e.target.value)} /></div>
             {(['all', 'active', 'due', 'inactive'] as const).map(f => <Chip key={f} active={filter === f} onClick={() => setFilter(f)}>{f === 'all' ? 'All' : f === 'due' ? 'Fees due' : f[0].toUpperCase() + f.slice(1)}</Chip>)}
           </div>
           <Table head={['Student', 'Course', 'Valid till', 'Status', 'Fingerprint', 'Phone', 'Last visit']}>
@@ -325,7 +325,7 @@ export default function Admissions() {
           <Card title="Pending" sub="4 students"><p className="text-4xl font-bold text-warn">{inr(7400)}</p></Card>
           <Card title="Overdue" sub="2 inactive members"><p className="text-4xl font-bold text-bad">{inr(4800)}</p></Card>
           <div className="lg:col-span-3">
-            <Table head={['Student', 'Course', 'Due on', 'Amount', 'Status', '']}>
+            <Table head={['Student', 'Course', 'Due on', 'Amount', 'Status', '']} right={[6]}>
               {api.students().filter(s => s.feesDue > 0).map(s => (
                 <Row key={s.id}>
                   <td><div className="flex items-center gap-3"><Avatar name={s.name} size={34} />{s.name}</div></td>
@@ -350,7 +350,7 @@ export default function Admissions() {
             <p className="text-sm text-mute">December 2026 salary sheet · total {inr(api.staff().reduce((a, m) => a + m.salary, 0))}</p>
             <Button onClick={() => toast('Salary sheet downloaded')}>Download salary sheet</Button>
           </div>
-          <Table head={['Staff', 'Role', 'Days present', 'Salary', 'Status', '']}>
+          <Table head={['Staff', 'Role', 'Days present', 'Salary', 'Status', '']} right={[6]}>
             {api.staff().map((m, i) => (
               <Row key={m.id}>
                 <td><div className="flex items-center gap-3"><Avatar name={m.name} size={34} />{m.name}</div></td>

@@ -40,7 +40,7 @@ export default function Settings() {
       {tab === 'courses' && (
         <div className="mt-5">
           <div className="mb-2 flex justify-end"><Button variant="primary" icon={<Plus size={16} />} onClick={() => setModal('Add course')}>Add course</Button></div>
-          <Table head={['Course', 'Coach', 'Fee / month', 'Duration', 'Timings', '']}>
+          <Table head={['Course', 'Coach', 'Fee / month', 'Duration', 'Timings', '']} right={[6]}>
             {api.courses().map(c => (
               <Row key={c.id}>
                 <td><div className="flex items-center gap-3"><span className={cx('size-3 rounded-full', accent[c.color])} /><span className="font-semibold">{c.name}</span></div></td>
@@ -60,7 +60,7 @@ export default function Settings() {
 
       {tab === 'roles' && (
         <div className="mt-5">
-          <Table head={['Screen', 'Admin', 'Receptionist', 'Tutor']}>
+          <Table head={['Screen', 'Admin', 'Receptionist', 'Tutor']} center={[2, 3, 4]}>
             {perms.map(([name, ...vals]) => (
               <Row key={name}>
                 <td className="font-semibold">{name}</td>
