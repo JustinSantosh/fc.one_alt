@@ -50,7 +50,7 @@ export default function Settings() {
                 <td className="text-mute">{c.timings}</td>
                 <td><div className="flex justify-end gap-1">
                   <button aria-label="Edit" onClick={() => setModal('Edit course')} className="grid size-9 place-items-center rounded-lg hover:bg-panel2 cursor-pointer"><Pencil size={16} /></button>
-                  <button aria-label="Remove" onClick={() => toast('Course archived')} className="grid size-9 place-items-center rounded-lg text-rose hover:bg-panel2 cursor-pointer"><Trash2 size={16} /></button>
+                  <button aria-label="Remove" onClick={() => toast('Course archived')} className="grid size-9 place-items-center rounded-lg text-bad hover:bg-panel2 cursor-pointer"><Trash2 size={16} /></button>
                 </div></td>
               </Row>
             ))}
@@ -64,7 +64,7 @@ export default function Settings() {
             {perms.map(([name, ...vals]) => (
               <Row key={name}>
                 <td className="font-semibold">{name}</td>
-                {vals.map((v, i) => <td key={i}><input type="checkbox" defaultChecked={v} disabled={i === 0} className="size-5 accent-[#c8f26d]" /></td>)}
+                {vals.map((v, i) => <td key={i}><input type="checkbox" defaultChecked={v} disabled={i === 0} className="size-5 accent-[#111113]" /></td>)}
               </Row>
             ))}
           </Table>
@@ -89,7 +89,7 @@ export default function Settings() {
           {[['FP-01', 'Main entrance', true], ['FP-02', 'Staff room', false]].map(([id, place, on]) => (
             <Card key={id as string} title={`${id} · ${place}`} sub="Biometric fingerprint scanner"
               action={<Badge tone={on ? 'good' : 'bad'}>{on ? 'Online' : 'Offline'}</Badge>}>
-              <div className="flex items-center gap-3 text-sm text-mute"><Fingerprint className="text-lime" />Last sync {on ? '2 minutes ago' : 'yesterday, 8:14 PM'} · 143 fingerprints saved</div>
+              <div className="flex items-center gap-3 text-sm text-mute"><span className="grid size-9 place-items-center rounded-full bg-lime text-black"><Fingerprint size={18} /></span>Last sync {on ? '2 minutes ago' : 'yesterday, 8:14 PM'} · 143 fingerprints saved</div>
               <div className="mt-4 flex gap-2"><Button size="sm" onClick={() => toast('Device synced')}>Sync now</Button><Button size="sm" variant="ghost" onClick={() => toast('Test punch received')}>Test</Button></div>
             </Card>
           ))}

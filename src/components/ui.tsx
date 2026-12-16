@@ -11,25 +11,26 @@ export const accent: Record<string, string> = {
 const accentKeys = ['lime', 'purple', 'orange', 'mint', 'sun', 'rose']
 
 /* ---------- Buttons ---------- */
-type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'ghost' | 'outline' | 'white' | 'danger'; size?: 'sm' | 'md' | 'lg'; icon?: ReactNode }
+type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'lime' | 'ghost' | 'outline' | 'white' | 'danger'; size?: 'sm' | 'md' | 'lg'; icon?: ReactNode }
 export function Button({ variant = 'outline', size = 'md', icon, className, children, ...p }: BtnProps) {
   const v = {
-    primary: 'bg-lime text-black hover:brightness-95 shadow-[0_8px_30px_-10px] shadow-lime/60',
-    white: 'bg-white text-black hover:bg-zinc-200',
-    outline: 'border border-line text-zinc-100 hover:bg-panel2',
-    ghost: 'text-zinc-300 hover:bg-panel2',
-    danger: 'border border-rose/40 text-rose hover:bg-rose/10',
+    primary: 'bg-ink text-paper hover:bg-zinc-800',
+    lime: 'bg-lime text-black hover:brightness-95',
+    white: 'bg-panel text-ink hover:bg-panel2',
+    outline: 'border border-line bg-panel text-ink hover:bg-panel2',
+    ghost: 'text-zinc-600 hover:bg-panel2',
+    danger: 'border border-rose bg-panel text-bad hover:bg-rose/40',
   }[variant]
   const s = { sm: 'h-9 px-3 text-sm', md: 'h-11 px-4 text-sm', lg: 'h-12 px-5 text-[15px]' }[size]
   return (
-    <button className={cx('inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition focus-visible:outline-2 focus-visible:outline-lime cursor-pointer disabled:opacity-40', v, s, className)} {...p}>
+    <button className={cx('inline-flex items-center justify-center gap-2 rounded-full font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink cursor-pointer disabled:opacity-40', v, s, className)} {...p}>
       {icon}{children}
     </button>
   )
 }
 
 export function IconButton({ children, className, ...p }: ButtonHTMLAttributes<HTMLButtonElement>) {
-  return <button className={cx('grid size-11 place-items-center rounded-full bg-panel2 border border-line text-zinc-200 hover:bg-zinc-800 cursor-pointer', className)} {...p}>{children}</button>
+  return <button className={cx('grid size-11 place-items-center rounded-full bg-panel text-ink hover:bg-panel2 cursor-pointer', className)} {...p}>{children}</button>
 }
 
 /* ---------- Cards ---------- */
@@ -51,25 +52,25 @@ export function Card({ className, children, title, sub, action }: { className?: 
 }
 
 export function CornerLink({ onClick }: { onClick?: () => void }) {
-  return <button onClick={onClick} aria-label="Open" className="grid size-9 place-items-center rounded-full bg-panel2 border border-line hover:bg-zinc-800 cursor-pointer"><ArrowUpRight size={16} /></button>
+  return <button onClick={onClick} aria-label="Open" className="grid size-9 place-items-center rounded-full bg-panel2 hover:bg-line cursor-pointer"><ArrowUpRight size={16} /></button>
 }
 
 export function Stat({ icon, label, value, sub, trend }: { icon: ReactNode; label: string; value: string; sub: string; trend?: number }) {
   const up = (trend ?? 0) >= 0
   return (
     <div className="card p-4">
-      <div className="flex items-center gap-2.5 text-sm text-zinc-300">
-        <span className="grid size-8 place-items-center rounded-lg bg-panel2 border border-line">{icon}</span>{label}
+      <div className="flex items-center gap-2.5 text-sm text-zinc-600">
+        <span className="grid size-9 place-items-center rounded-full bg-panel2">{icon}</span>{label}
       </div>
       <div className="mt-4 flex items-center gap-2">
-        <span className="text-[26px] font-semibold tracking-tight">{value}</span>
+        <span className="text-[38px] font-bold leading-none tracking-tight">{value}</span>
         {trend !== undefined && (
-          <span className={cx('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold', up ? 'bg-mint/90 text-black' : 'bg-rose/90 text-black')}>
+          <span className={cx('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold', up ? 'bg-lime text-black' : 'bg-rose text-black')}>
             {up ? <TrendingUp size={12} /> : <TrendingDown size={12} />}{Math.abs(trend)}%
           </span>
         )}
       </div>
-      <p className="mt-0.5 text-xs text-mute">{sub}</p>
+      <p className="mt-2 text-xs text-mute">{sub}</p>
     </div>
   )
 }
@@ -77,21 +78,21 @@ export function Stat({ icon, label, value, sub, trend }: { icon: ReactNode; labe
 /* ---------- Badges & avatars ---------- */
 export function Badge({ tone = 'neutral', children }: { tone?: 'good' | 'bad' | 'warn' | 'neutral' | 'info'; children: ReactNode }) {
   const t = {
-    good: 'border-mint/60 text-mint', bad: 'border-rose/60 text-rose', warn: 'border-sun/60 text-sun',
-    neutral: 'border-line text-zinc-300', info: 'border-purple/60 text-purple',
+    good: 'bg-lime/45 text-good', bad: 'bg-rose/60 text-bad', warn: 'bg-sun/60 text-warn',
+    neutral: 'bg-panel2 text-zinc-700', info: 'bg-purple/60 text-[#5b2fa0]',
   }[tone]
-  return <span className={cx('inline-flex items-center gap-1 whitespace-nowrap rounded-lg border px-2.5 py-1 text-xs font-semibold', t)}>{children}</span>
+  return <span className={cx('inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold', t)}>{children}</span>
 }
 
 export function Chip({ children, active, onClick }: { children: ReactNode; active?: boolean; onClick?: () => void }) {
-  return <button onClick={onClick} className={cx('rounded-full px-3 py-1.5 text-xs font-semibold border cursor-pointer transition', active ? 'bg-white text-black border-white' : 'border-line text-zinc-300 hover:bg-panel2')}>{children}</button>
+  return <button onClick={onClick} className={cx('rounded-full px-4 py-2 text-sm font-semibold border cursor-pointer transition', active ? 'bg-ink text-paper border-ink' : 'bg-panel border-line text-ink hover:bg-panel2')}>{children}</button>
 }
 
 export function Avatar({ name, size = 40, ring }: { name: string; size?: number; ring?: boolean }) {
   const i = name.split(' ').map(w => w[0]).slice(0, 2).join('')
   const k = accentKeys[name.split('').reduce((a, c) => a + c.charCodeAt(0), 0) % accentKeys.length]
   return (
-    <span style={{ width: size, height: size, fontSize: size * 0.36 }} className={cx('grid shrink-0 place-items-center rounded-xl font-bold', accent[k], ring && 'ring-2 ring-bg')}>{i}</span>
+    <span style={{ width: size, height: size, fontSize: size * 0.36 }} className={cx('grid shrink-0 place-items-center rounded-full font-bold', accent[k], ring && 'ring-2 ring-panel')}>{i}</span>
   )
 }
 
@@ -99,13 +100,13 @@ export function Avatar({ name, size = 40, ring }: { name: string; size?: number;
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm text-zinc-300">{label}</span>
+      <span className="mb-1.5 block text-sm text-zinc-600">{label}</span>
       {children}
       {hint && <span className="mt-1 block text-xs text-mute">{hint}</span>}
     </label>
   )
 }
-const inputCls = 'h-11 w-full rounded-xl border border-line bg-panel2 px-3 text-base text-zinc-100 placeholder:text-zinc-500 outline-none focus:border-lime'
+const inputCls = 'h-12 w-full rounded-2xl border border-transparent bg-panel2 px-4 text-base text-ink placeholder:text-zinc-400 outline-none focus:border-ink focus:bg-panel'
 export const Input = (p: InputHTMLAttributes<HTMLInputElement>) => <input {...p} className={cx(inputCls, p.className)} />
 export const Select = ({ children, ...p }: SelectHTMLAttributes<HTMLSelectElement>) => <select {...p} className={cx(inputCls, p.className)}>{children}</select>
 export const Textarea = (p: InputHTMLAttributes<HTMLTextAreaElement>) => <textarea {...(p as object)} className={cx(inputCls, 'h-24 py-2')} />
@@ -113,9 +114,9 @@ export const Textarea = (p: InputHTMLAttributes<HTMLTextAreaElement>) => <textar
 export function Tabs<T extends string>({ value, onChange, items }: { value: T; onChange: (v: T) => void; items: { id: T; label: string }[] }) {
   return (
     <div className="scroll-x">
-      <div className="inline-flex gap-1 rounded-full border border-line bg-panel p-1">
+      <div className="inline-flex gap-1 rounded-full bg-panel p-1">
         {items.map(it => (
-          <button key={it.id} onClick={() => onChange(it.id)} className={cx('h-9 whitespace-nowrap rounded-full px-4 text-sm font-medium cursor-pointer transition', value === it.id ? 'bg-white text-black' : 'text-zinc-400 hover:text-white')}>{it.label}</button>
+          <button key={it.id} onClick={() => onChange(it.id)} className={cx('h-10 whitespace-nowrap rounded-full px-4 text-sm font-medium cursor-pointer transition', value === it.id ? 'bg-ink text-paper' : 'text-zinc-500 hover:text-ink')}>{it.label}</button>
         ))}
       </div>
     </div>
@@ -134,18 +135,18 @@ export function Table({ head, children }: { head: string[]; children: ReactNode 
   )
 }
 export function Row({ children, onClick }: { children: ReactNode; onClick?: () => void }) {
-  return <tr onClick={onClick} className={cx('bg-panel [&>td]:px-4 [&>td]:py-3 [&>td:first-child]:rounded-l-2xl [&>td:last-child]:rounded-r-2xl', onClick && 'cursor-pointer hover:bg-panel2')}>{children}</tr>
+  return <tr onClick={onClick} className={cx('bg-panel [&>td]:px-4 [&>td]:py-3 [&>td:first-child]:rounded-l-[22px] [&>td:last-child]:rounded-r-[22px]', onClick && 'cursor-pointer hover:bg-panel2')}>{children}</tr>
 }
 
 /* ---------- Modal ---------- */
 export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-3 backdrop-blur-sm" onClick={onClose}>
-      <div onClick={e => e.stopPropagation()} className={cx('pop card max-h-[92vh] w-full overflow-y-auto p-6', wide ? 'max-w-3xl' : 'max-w-xl')}>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black/35 p-3 backdrop-blur-sm" onClick={onClose}>
+      <div onClick={e => e.stopPropagation()} className={cx('pop card max-h-[92vh] w-full overflow-y-auto rounded-[32px] p-6 shadow-2xl', wide ? 'max-w-3xl' : 'max-w-xl')}>
         <div className="mb-5 flex items-center justify-between gap-3">
           <h2 className="text-xl font-semibold">{title}</h2>
-          <button onClick={onClose} aria-label="Close" className="grid size-9 place-items-center rounded-full hover:bg-panel2 cursor-pointer"><X size={18} /></button>
+          <button onClick={onClose} aria-label="Close" className="grid size-11 place-items-center rounded-full bg-panel2 hover:bg-line cursor-pointer"><X size={18} /></button>
         </div>
         {children}
       </div>
@@ -157,7 +158,7 @@ export function Steps({ steps, current }: { steps: string[]; current: number }) 
   return (
     <ol className="mb-6 flex flex-wrap gap-2">
       {steps.map((s, i) => (
-        <li key={s} className={cx('flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold', i < current ? 'border-lime/50 text-lime' : i === current ? 'border-white bg-white text-black' : 'border-line text-mute')}>
+        <li key={s} className={cx('flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold', i < current ? 'border-lime bg-lime text-black' : i === current ? 'border-ink bg-ink text-paper' : 'border-line bg-panel text-mute')}>
           <span>{i + 1}</span>{s}
         </li>
       ))}
@@ -173,12 +174,12 @@ export function Scanner({ onDone, label = 'Place finger on the scanner' }: { onD
     setTimeout(() => { setState('done'); onDone?.() }, 1600)
   }
   return (
-    <div className="grid place-items-center gap-4 rounded-2xl border border-dashed border-line bg-panel2/50 py-8 text-center">
-      <div className={cx('grid size-28 place-items-center rounded-full border-2 transition', state === 'done' ? 'border-mint bg-mint/10 text-mint' : state === 'scanning' ? 'animate-pulse border-lime text-lime' : 'border-line text-zinc-400')}>
+    <div className="grid place-items-center gap-4 rounded-[24px] border border-dashed border-zinc-300 bg-panel2 py-8 text-center">
+      <div className={cx('grid size-28 place-items-center rounded-full border-2 transition', state === 'done' ? 'border-lime bg-lime text-black' : state === 'scanning' ? 'animate-pulse border-ink bg-panel text-ink' : 'border-line bg-panel text-zinc-400')}>
         {state === 'done' ? <CheckCircle2 size={52} /> : <Fingerprint size={56} />}
       </div>
-      <p className="text-sm text-zinc-300">{state === 'done' ? 'Fingerprint saved (3 of 3 scans)' : state === 'scanning' ? 'Scanning… keep finger steady' : label}</p>
-      {state === 'idle' && <Button variant="white" onClick={start} icon={<Fingerprint size={16} />}>Start scan</Button>}
+      <p className="text-sm text-zinc-600">{state === 'done' ? 'Fingerprint saved (3 of 3 scans)' : state === 'scanning' ? 'Scanning… keep finger steady' : label}</p>
+      {state === 'idle' && <Button variant="primary" onClick={start} icon={<Fingerprint size={16} />}>Start scan</Button>}
     </div>
   )
 }
@@ -196,10 +197,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastCtx.Provider value={push}>
       {children}
-      <div className="fixed bottom-4 right-4 z-[60] grid gap-2">
+      <div className="fixed inset-x-0 bottom-28 z-[60] grid justify-center gap-2 px-4 lg:bottom-6">
         {msgs.map(m => (
-          <div key={m.id} className="pop flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-black shadow-xl">
-            <CheckCircle2 size={18} className="text-green-600" />{m.text}
+          <div key={m.id} className="pop flex items-center gap-3 rounded-full bg-ink py-2 pl-2 pr-5 text-sm font-semibold text-paper shadow-xl">
+            <span className="grid size-8 place-items-center rounded-full bg-lime text-black"><CheckCircle2 size={18} /></span>{m.text}
           </div>
         ))}
       </div>
@@ -211,18 +212,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 export function ReportPreview({ subject, to = 'admin@aakargym.in', head, rows, file }: { subject: string; to?: string; head: string[]; rows: (string | number)[][]; file: string }) {
   return (
     <div className="grid gap-4">
-      <div className="rounded-2xl border border-line bg-panel2 p-4 text-sm">
+      <div className="rounded-[22px] bg-panel2 p-4 text-sm">
         <p><span className="text-mute">To:</span> {to}</p>
         <p><span className="text-mute">Subject:</span> {subject}</p>
-        <p className="mt-3 text-zinc-300">Hello Admin, please find today's report attached.</p>
-        <div className="mt-3 inline-flex items-center gap-2 rounded-lg bg-green-700/30 px-3 py-2 text-green-300">
-          <span className="rounded bg-green-600 px-1.5 text-[10px] font-bold text-white">XLS</span>{file}
+        <p className="mt-3 text-zinc-600">Hello Admin, please find today's report attached.</p>
+        <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-panel px-3 py-2 font-semibold">
+          <span className="rounded-full bg-[#1d7a44] px-2 text-[10px] font-bold text-paper">XLS</span>{file}
         </div>
       </div>
-      <div className="scroll-x rounded-2xl border border-line">
+      <div className="scroll-x rounded-[22px] border border-line">
         <table className="w-full min-w-[480px] text-xs">
-          <thead className="bg-green-900/40"><tr>{head.map(h => <th key={h} className="border-b border-line px-3 py-2 text-left font-semibold">{h}</th>)}</tr></thead>
-          <tbody>{rows.map((r, i) => <tr key={i} className="odd:bg-panel2/40">{r.map((c, j) => <td key={j} className="border-b border-line/60 px-3 py-1.5">{c}</td>)}</tr>)}</tbody>
+          <thead className="bg-panel2"><tr>{head.map(h => <th key={h} className="border-b border-line px-3 py-2 text-left font-semibold">{h}</th>)}</tr></thead>
+          <tbody>{rows.map((r, i) => <tr key={i} className="even:bg-panel2/60">{r.map((c, j) => <td key={j} className="border-b border-line/60 px-3 py-1.5">{c}</td>)}</tr>)}</tbody>
         </table>
       </div>
     </div>
@@ -233,7 +234,7 @@ export function PageTitle({ title, sub, actions }: { title: string; sub?: string
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-[34px] font-semibold leading-[1.05] tracking-tight">{title}</h1>
+        <h1 className="text-[36px] font-bold leading-[1.05] tracking-tight">{title}</h1>
         {sub && <p className="mt-2 text-sm text-mute">{sub}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -242,5 +243,5 @@ export function PageTitle({ title, sub, actions }: { title: string; sub?: string
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <p className="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-mute">{children}</p>
+  return <p className="rounded-[22px] border border-dashed border-zinc-300 p-6 text-center text-sm text-mute">{children}</p>
 }

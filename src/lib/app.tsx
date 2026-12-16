@@ -22,7 +22,11 @@ export const roleUser: Record<Role, { name: string; title: string; staffId?: str
   tutor: { name: 'Rohit Verma', title: 'Tutor', staffId: 'T1' },
 }
 
-interface Ctx { page: Page; go: (p: Page) => void; role: Role; setRole: (r: Role) => void }
+export type Look = 'new' | 'classic'
+interface Ctx { page: Page; go: (p: Page) => void; role: Role; setRole: (r: Role) => void; look: Look; setLook: (l: Look) => void }
+
+// The chosen look is remembered in this browser only.
+const readLook = (): Look => { try { return localStorage.getItem('gym-look') === 'classic' ? 'classic' : 'new' } catch { return 'new' } }
 const AppCtx = createContext<Ctx>(null as unknown as Ctx)
 export const useApp = () => useContext(AppCtx)
 
@@ -34,6 +38,12 @@ const readHash = (): Page => {
 export function AppProvider({ children }: { children: ReactNode }) {
   const [page, setPage] = useState<Page>(readHash)
   const [role, setRoleState] = useState<Role>('admin')
+  const [look, setLookState] = useState<Look>(readLook)
+  useEffect(() => {
+    if (look === 'classic') document.documentElement.dataset.look = 'classic'
+    else delete document.documentElement.dataset.look
+  }, [look])
+  const setLook = (l: Look) => { setLookState(l); try { localStorage.setItem('gym-look', l) } catch { /* private mode */ } }
   useEffect(() => {
     const on = () => setPage(readHash())
     addEventListener('hashchange', on)
@@ -44,5 +54,5 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setRoleState(r)
     if (!pages.find(p => p.id === page)?.roles.includes(r)) go('dashboard')
   }
-  return <AppCtx.Provider value={{ page, go, role, setRole }}>{children}</AppCtx.Provider>
+  return <AppCtx.Provider value={{ page, go, role, setRole, look, setLook }}>{children}</AppCtx.Provider>
 }

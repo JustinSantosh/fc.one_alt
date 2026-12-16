@@ -25,7 +25,7 @@ function ReviewForm({ open, onClose, by }: { open: boolean; onClose: () => void;
             <div className="flex gap-1">
               {[1, 2, 3, 4, 5].map(n => (
                 <button key={n} aria-label={`${n} stars`} onClick={() => setVals(v => v.map((x, j) => (j === i ? n : x)))} className="cursor-pointer p-1">
-                  <Star size={22} className={n <= vals[i] ? 'fill-sun text-sun' : 'text-zinc-600'} />
+                  <Star size={22} className={n <= vals[i] ? 'fill-[#f5b400] text-[#f5b400]' : 'text-zinc-300'} />
                 </button>
               ))}
             </div>
@@ -62,7 +62,7 @@ export default function Performance() {
             <button key={t.id} onClick={() => setSel(t.id)} className={cx('card flex min-w-[220px] items-center gap-3 p-3 text-left cursor-pointer', sel === t.id && 'border-lime')}>
               <Avatar name={t.name} size={42} />
               <div className="flex-1"><p className="font-semibold">{t.name}</p><p className="text-xs text-mute">{t.role}</p></div>
-              <span className={cx('text-lg font-bold', t.score >= 85 ? 'text-lime' : t.score >= 70 ? 'text-sun' : 'text-orange')}>{t.score}</span>
+              <span className={cx('text-lg font-bold', t.score >= 85 ? 'text-good' : t.score >= 70 ? 'text-warn' : 'text-bad')}>{t.score}</span>
             </button>
           ))}
         </div>
@@ -85,7 +85,7 @@ export default function Performance() {
             </div>
           ))}
           <h4 className="mb-2 mt-6 font-semibold">What students said</h4>
-          {r.comments.map(c => <p key={c} className="mb-2 rounded-xl bg-panel2 p-3 text-sm text-zinc-300">“{c}”</p>)}
+          {r.comments.map(c => <p key={c} className="mb-2 rounded-2xl bg-panel2 p-3 text-sm text-zinc-600">“{c}”</p>)}
           <div className="mt-4 flex flex-wrap gap-2">
             <Chip active>November</Chip><Chip>October</Chip><Chip>September</Chip>
           </div>

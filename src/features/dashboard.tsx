@@ -1,4 +1,4 @@
-// Dashboard, laid out after the dark gym-dashboard template.
+// Dashboard, in the light mobile-app style (grey ground, white cards, black pills, lime highlights).
 import { useState } from 'react'
 import { CalendarCheck, Fingerprint, IndianRupee, Plus, Search, Smartphone, Users, UserRound } from 'lucide-react'
 import { api, inr } from '../services/api'
@@ -11,11 +11,11 @@ export function FinanceChart() {
   const data = api.finance()
   const [hover, setHover] = useState(data.length - 2)
   const max = Math.max(...data.map(d => d.fees))
-  const colors = ['bg-purple', 'bg-panel2', 'bg-orange', 'bg-panel2', 'bg-mint', 'bg-sun']
+  const colors = ['bg-purple', 'hatch', 'bg-orange', 'hatch', 'bg-lime', 'bg-sun']
   const h = data[hover]
   return (
     <div className="relative">
-      <div className="pointer-events-none absolute right-2 top-0 z-10 rounded-2xl border border-line bg-panel2/95 p-3 text-xs shadow-xl backdrop-blur">
+      <div className="pointer-events-none absolute right-2 top-0 z-10 rounded-2xl bg-panel p-3 text-xs shadow-xl ring-1 ring-line">
         <p className="mb-1.5 text-sm font-semibold">{h.month} 2026</p>
         <p className="flex justify-between gap-6"><span><b className="text-orange">●</b> Fees</span><b>{inr(h.fees)}</b></p>
         <p className="flex justify-between gap-6"><span><b className="text-mint">●</b> Expenses</span><b>-{inr(h.expenses)}</b></p>
@@ -24,9 +24,9 @@ export function FinanceChart() {
         {data.map((d, i) => (
           <button key={d.month} onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} onClick={() => setHover(i)} className="flex flex-1 cursor-pointer flex-col items-center gap-2">
             <div className="flex h-36 w-full max-w-12 items-end">
-              <div className={cx('w-full rounded-full transition-all', hover === i ? 'ring-2 ring-white/70' : '', colors[i], colors[i] === 'bg-panel2' && 'bg-[repeating-linear-gradient(135deg,#232327_0_6px,#2c2c31_6px_12px)]')} style={{ height: `${(d.fees / max) * 100}%` }} />
+              <div className={cx('w-full rounded-full transition-all', hover === i ? 'ring-2 ring-ink ring-offset-2' : '', colors[i])} style={{ height: `${(d.fees / max) * 100}%` }} />
             </div>
-            <span className={cx('text-xs', hover === i ? 'font-semibold text-white' : 'text-mute')}>{d.month}</span>
+            <span className={cx('text-xs', hover === i ? 'font-semibold text-ink' : 'text-mute')}>{d.month}</span>
           </button>
         ))}
       </div>
@@ -37,12 +37,12 @@ export function FinanceChart() {
 function Capacity() {
   const dots = Array.from({ length: 112 }, (_, i) => {
     const v = (i * 37) % 17
-    return v < 2 ? 'bg-orange' : v < 4 ? 'bg-lime' : v === 4 ? 'bg-white' : 'bg-zinc-700'
+    return v < 2 ? 'bg-orange' : v < 4 ? 'bg-lime' : v === 4 ? 'bg-ink' : 'bg-panel2'
   })
   return (
     <Card title="Gym capacity" sub="Inside right now" action={<CornerLink />}>
       <div className="grid grid-cols-[repeat(16,minmax(0,1fr))] gap-2">{dots.map((d, i) => <span key={i} className={cx('aspect-square rounded-full', d)} />)}</div>
-      <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-sm"><span className="italic text-mute">67 of 120 people</span><b className="text-sun">56%</b></div>
+      <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-sm"><span className="italic text-mute">67 of 120 people</span><b className="rounded-full bg-sun px-2.5 py-0.5 text-black">56%</b></div>
     </Card>
   )
 }
@@ -91,18 +91,31 @@ export default function Dashboard() {
       {/* left column */}
       <aside className="grid content-start gap-4">
         <div>
-          <h1 className="text-[40px] font-semibold leading-[1.05] tracking-tight">Manage your <span className="underline decoration-lime decoration-4 underline-offset-4">gym</span> today</h1>
-          <p className="mt-2 text-sm text-mute">15 Dec 2026, 07:20 am · Hi {user.name.split(' ')[0]}</p>
+          <p className="text-sm text-mute">15 Dec 2026, 07:20 am · Hi {user.name.split(' ')[0]}</p>
+          <h1 className="mt-2 text-[36px] font-light leading-[1.08] tracking-tight text-zinc-500">Manage your <b className="font-bold text-ink">gym</b><br /><b className="font-bold text-ink">Track</b> members</h1>
+        </div>
+        <div className="flex items-end justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <span className="text-[72px] font-light leading-none tracking-tighter">67</span>
+            <span className="rounded-full bg-sun px-1.5 py-2 text-black text-[10px] font-semibold [writing-mode:vertical-rl] rotate-180">Inside now</span>
+          </div>
+          <div className="text-right">
+            <p className="mb-1.5 text-xs text-mute">Training right now</p>
+            <div className="flex justify-end -space-x-2.5">
+              {api.students().slice(0, 2).map(s => <Avatar key={s.id} name={s.name} size={40} ring />)}
+              <span className="grid size-10 place-items-center rounded-full bg-ink text-xs font-bold text-paper ring-2 ring-panel">65+</span>
+            </div>
+          </div>
         </div>
         <Button variant="primary" size="lg" icon={<Plus size={18} />} onClick={() => setWizard(true)}>New admission</Button>
         <Button size="lg" icon={<Fingerprint size={18} />} onClick={() => setMark(true)}>Mark attendance</Button>
         <Capacity />
-        <div className="relative overflow-hidden rounded-[18px] bg-purple p-5 text-black">
-          <span className="rounded-lg bg-black/15 px-2.5 py-1 text-xs font-semibold">Optional extra</span>
+        <div className="relative overflow-hidden rounded-[28px] bg-lime p-5 text-black">
+          <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold">Optional extra</span>
           <h3 className="mt-3 text-2xl font-semibold leading-tight">Online fees &amp; reminders</h3>
           <p className="mt-1 text-sm text-black/70">Members pay by UPI from a WhatsApp link. Reminders go out before the due date.</p>
           <Smartphone className="absolute -right-4 -top-2 opacity-20" size={110} />
-          <button className="mt-5 h-12 w-full cursor-pointer rounded-xl bg-black font-semibold text-white hover:bg-zinc-900" onClick={() => go('admissions')}>See fees due</button>
+          <button className="mt-5 h-12 w-full cursor-pointer rounded-full bg-black font-semibold text-white hover:bg-neutral-800" onClick={() => go('admissions')}>See fees due</button>
         </div>
       </aside>
 
@@ -129,8 +142,8 @@ export default function Dashboard() {
                     <CornerLink onClick={() => go('performance')} />
                   </div>
                   <div className="mt-4 flex items-center gap-6">
-                    <div className="text-sm"><b className="text-lg text-lime">{12 + i * 5}+</b><br /><span className="text-mute">Students</span></div>
-                    <div className="text-sm"><b className="text-lg text-lime">{t.experienceYears}+</b><br /><span className="text-mute">Years</span></div>
+                    <div className="text-sm"><b className="text-2xl font-bold text-ink">{12 + i * 5}+</b><br /><span className="text-mute">Students</span></div>
+                    <div className="text-sm"><b className="text-2xl font-bold text-ink">{t.experienceYears}+</b><br /><span className="text-mute">Years</span></div>
                     <div className="ml-auto"><ScoreRing score={t.score} size={60} /></div>
                   </div>
                   <div className="mt-4 flex flex-wrap gap-1.5">{t.skills.slice(0, 2).map(s => <Badge key={s}>{s}</Badge>)}<Badge>+{t.skills.length}</Badge></div>
@@ -144,7 +157,7 @@ export default function Dashboard() {
               {api.courses().map(c => (
                 <span key={c.id} className={cx('rounded-full px-3 py-1.5 text-xs font-semibold', accent[c.color])}>{c.name}</span>
               ))}
-              {['Morning batch', 'Evening batch', 'Ladies only', 'Kids'].map(x => <span key={x} className="rounded-full border border-line bg-panel2 px-3 py-1.5 text-xs">{x}</span>)}
+              {['Morning batch', 'Evening batch', 'Ladies only', 'Kids'].map(x => <span key={x} className="rounded-full border border-line bg-panel px-3 py-1.5 text-xs">{x}</span>)}
             </div>
           </div>
         </div>
@@ -152,9 +165,9 @@ export default function Dashboard() {
         <div>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-2xl font-semibold">All members</h2>
-            <div className="relative w-full max-w-64"><Search size={16} className="absolute left-3 top-3.5 text-mute" /><Input className="pl-9" placeholder="Search" value={q} onChange={e => setQ(e.target.value)} /></div>
+            <div className="relative w-full max-w-64"><Search size={16} className="absolute left-4 top-4 text-mute" /><Input className="!bg-panel pl-10" placeholder="Search" value={q} onChange={e => setQ(e.target.value)} /></div>
           </div>
-          <p className="mb-1 text-right text-xs text-mute">Sorted by: <b className="text-white">Expiring soon</b></p>
+          <p className="mb-1 text-right text-xs text-mute">Sorted by: <b className="text-ink">Expiring soon</b></p>
           <Table head={['Member name', 'Expires', 'Age', 'Status', 'Phone', 'Last visit']}>
             {members.map(s => (
               <Row key={s.id} onClick={() => go('admissions')}>
